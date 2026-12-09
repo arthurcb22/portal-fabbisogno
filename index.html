@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Fabbisogno | FIASA</title>
+  <style>
+    :root {
+      --primary: #1f4e78;
+      --primary-dark: #153654;
+      --primary-light: #e9f1f8;
+      --accent: #0f766e;
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbe3ee;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --err-bg: #fef2f2;
+      --err-border: #ef4444;
+      --err-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 18px 28px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.42rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    header p {
+      margin: 0;
+      font-size: 0.88rem;
+      opacity: 0.9;
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+    .btn-header:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .container {
+      max-width: 1520px;
+      margin: 20px auto;
+      padding: 0 20px 40px 20px;
+    }
+
+    .banner-iframe {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.88rem;
+    }
+    .banner-iframe a {
+      background: #d97706;
+      color: #fff;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .banner-iframe a:hover { background: #b45309; }
+
+    .alert-error {
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+    }
+
+    .grid-top {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 1024px) {
+      .grid-top { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 14px 0;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .upload-grid { grid-template-columns: 1fr; }
+    }
+
+    .dropzone {
+      border: 2px dashed #b6c6dc;
+      border-radius: 10px;
+      padding: 18px 14px;
+      text-align: center;
+      background: #f8fafd;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .dropzone.loaded {
+      border-style: solid;
+      border-color: #10b981;
+      background: var(--success-bg);
+    }
+    .dropzone input[type="file"] {
+      display: none;
+    }
+    .dz-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+    .dz-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .dz-file {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--success-text);
+      word-break: break-all;
+    }
+
+    .params-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .field input[type="date"],
+    .field input[type="number"],
+    .field input[type="text"],
+    .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .checks-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.87rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    details.adv {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    details.adv summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1px solid #b8c7dc;
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--primary-light); }
+
+    .btn-zip {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-zip:hover:not(:disabled) { background: #0d5e57; }
+
+    .dl-hint {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 14px;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #2b7de9);
+      transition: width 0.15s ease;
+    }
+    .progress-text {
+      font-size: 0.83rem;
+      color: var(--primary-dark);
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .kpi-val {
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border: none;
+      background: transparent;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .filters-bar {
+      display: grid;
+      grid-template-columns: 2.2fr 1.2fr 0.9fr auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 900px) {
+      .filters-bar { grid-template-columns: 1fr; }
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow: auto;
+      max-height: 490px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      white-space: nowrap;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      padding: 9px 10px;
+      text-align: left;
+      border-right: 1px solid rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      user-select: none;
+    }
+    thead th:hover { background: var(--primary-dark); }
+    tbody td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #edf2f7;
+      border-right: 1px solid #f1f5f9;
+    }
+    tbody tr:nth-child(even) { background: #fafcff; }
+    tbody tr:hover { background: #eef5fc; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .pag-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .pag-btns button {
+      padding: 5px 11px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .pag-btns button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .chart-box {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .chart-box h3 {
+      margin: 0 0 10px 0;
+      font-size: 0.95rem;
+      color: var(--primary-dark);
+    }
+    canvas#chartCanvas {
+      width: 100%;
+      height: 240px;
+      display: block;
+    }
+
+    .hidden { display: none !important; }
+    .alert-info {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Portal de Extração Automática — Fabbisogno FIASA</h1>
+      <p>Processamento 100% local no navegador (sem Access e sem envio de dados externos). Carregue o SSOLQ134 e o SSOLQ068.</p>
+    </div>
+    <a class="btn-header hidden" id="btnHeaderNewTab" href="#" target="_blank" rel="noopener noreferrer">Abrir em Nova Aba ↗</a>
+  </header>
+
+  <div class="container">
+    <div id="iframeBanner" class="banner-iframe hidden">
+      <div>
+        <strong>Aviso do SharePoint (iframe):</strong> O quadro embutido do SharePoint costuma bloquear o download direto de arquivos <code>.xlsx</code> pelo navegador. Para baixar as planilhas sem bloqueio, abra o portal em uma nova aba.
+      </div>
+      <a id="btnBannerNewTab" href="#" target="_blank" rel="noopener noreferrer">Abrir em Nova Aba para Baixar ↗</a>
+    </div>
+
+    <div id="errorBox" class="alert-error hidden"></div>
+
+    <div class="grid-top">
+      <div class="card">
+        <h2>1. Arquivos Brutos (.txt)</h2>
+        <div class="upload-grid">
+          <div class="dropzone" id="dz134">
+            <input type="file" id="file134" accept=".txt" multiple />
+            <div class="dz-title">SSOLQ134 (Fabbisogno)</div>
+            <div class="dz-sub">Clique ou arraste o arquivo aqui<br/>(pode arrastar os 2 juntos)</div>
+            <div class="dz-file" id="name134">Nenhum arquivo selecionado</div>
+          </div>
+          <div class="dropzone" id="dz068">
+            <input type="file" id="file068" accept=".txt" multiple />
+            <div class="dz-title">SSOLQ068 (Anagrafica / Descrições)</div>
+            <div class="dz-sub">Clique ou arraste o arquivo aqui<br/>(cruzamento DISEGNO → DESCRIZIONE)</div>
+            <div class="dz-file" id="name068">Nenhum arquivo selecionado</div>
+          </div>
+        </div>
+
+        <div class="actions-bar">
+          <button class="btn btn-primary" id="btnProcessar" disabled>Processar Arquivos</button>
+          <span id="statusTempo" style="font-size:0.84rem;color:var(--muted);"></span>
+        </div>
+
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+          <div class="progress-text" id="progressText">Iniciando...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Data de Referência, Saídas e Regras</h2>
+        <div class="params-grid">
+          <div class="field">
+            <label for="dataRef">Data de referência (define Semana S)</label>
+            <input type="date" id="dataRef" />
+          </div>
+          <div class="field">
+            <label for="qtdSemanas">Janela da soma na Editada (S até S+N)</label>
+            <input type="number" id="qtdSemanas" min="1" max="12" value="3" />
+          </div>
+        </div>
+
+        <div class="checks-row">
+          <label class="chk"><input type="checkbox" id="chkSemanal" checked /> Saída Semanal</label>
+          <label class="chk"><input type="checkbox" id="chkMensal" checked /> Saída Mensal</label>
+          <label class="chk"><input type="checkbox" id="chkEditada" checked /> Saída Editada (S até S+N)</label>
+        </div>
+
+        <div class="checks-row">
+          <label class="chk"><input type="checkbox" id="chkSemSobreLinha" checked /> SEM sobre linha (excluir TIPOLOGIA = 5)</label>
+          <label class="chk"><input type="checkbox" id="chkApenasPP" checked /> Editada: apenas Produção Principal (FLAG = P)</label>
+        </div>
+
+        <details class="adv">
+          <summary>Opções avançadas (homologação Access)</summary>
+          <div style="margin-top:8px;">
+            <label class="chk">
+              <input type="checkbox" id="chkBugAccess" />
+              Replicar leitura decimal antiga do Access (desmarcado = leitura exata de 5 casas decimais)
+            </label>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div id="placeholderMsg" class="alert-info">
+      Carregue os arquivos <strong>SSOLQ134</strong> e <strong>SSOLQ068</strong> acima e clique em <strong>Processar Arquivos</strong> para visualizar e baixar as planilhas.
+    </div>
+
+    <div id="resultsSection" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Data de Referência</div>
+          <div class="kpi-val" id="kpiData">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Registros PFAI Válidos</div>
+          <div class="kpi-val" id="kpiLinhas">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Part Numbers (DISEGNO)</div>
+          <div class="kpi-val" id="kpiPns">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label" id="kpiJanelaLabel">Janela S até S+2</div>
+          <div class="kpi-val" id="kpiJanela">-</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <h2>3. Download das Planilhas (.xlsx)</h2>
+        <div class="actions-bar" style="margin-top:4px;" id="downloadButtons"></div>
+        <div class="dl-hint" id="dlHint"></div>
+      </div>
+
+      <div class="card">
+        <h2>4. Consulta e Visualização</h2>
+        <div class="tabs" id="tabsBar"></div>
+
+        <div class="filters-bar">
+          <div class="field">
+            <label for="filtroBusca">Filtrar por DISEGNO ou DESCRIZIONE (separe vários por vírgula)</label>
+            <input type="text" id="filtroBusca" placeholder="Ex: 00009949220E, ETIQUETA, PARAFUSO" />
+          </div>
+          <div class="field">
+            <label for="filtroMod">MOD-PROG</label>
+            <select id="filtroMod">
+              <option value="">Todos os modelos</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filtroFlag">FLAG-PP-PA</label>
+            <select id="filtroFlag">
+              <option value="">Todos (P e A)</option>
+              <option value="P">P (Principal)</option>
+              <option value="A">A (Acessória)</option>
+            </select>
+          </div>
+          <button class="btn btn-outline" id="btnLimparFiltros">Limpar filtros</button>
+        </div>
+
+        <div class="table-wrap">
+          <table id="dataTable">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <div id="pagInfo">0 registros</div>
+          <div class="pag-btns">
+            <button id="btnPrevPage">Anterior</button>
+            <span id="pagNum">Página 1 de 1</span>
+            <button id="btnNextPage">Próxima</button>
+          </div>
+        </div>
+
+        <div class="chart-box" id="chartBox">
+          <h3 id="chartTitle">Volume total por período (filtro atual)</h3>
+          <canvas id="chartCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      file134: null,
+      file068: null,
+      datasets: {},
+      xlsxCache: {},
+      blobUrls: [],
+      activeTab: null,
+      filteredRows: [],
+      sortColIdx: -1,
+      sortAsc: true,
+      page: 1,
+      pageSize: 100,
+      meta: null,
+      inIframe: false
+    };
+
+    const sleep = (ms = 10) => new Promise(r => setTimeout(r, ms));
+
+    // Detecta se está rodando dentro de iframe (ex.: SharePoint Embed Web Part)
+    (function detectarIframe() {
+      try {
+        state.inIframe = (window.self !== window.top);
+      } catch (e) {
+        state.inIframe = true;
+      }
+      if (state.inIframe) {
+        const urlAtual = window.location.href;
+        const b1 = document.getElementById("btnHeaderNewTab");
+        const b2 = document.getElementById("btnBannerNewTab");
+        b1.href = urlAtual;
+        b2.href = urlAtual;
+        b1.classList.remove("hidden");
+        document.getElementById("iframeBanner").classList.remove("hidden");
+      }
+    })();
+
+    function mostrarErro(msg) {
+      const box = document.getElementById("errorBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function limparErro() {
+      const box = document.getElementById("errorBox");
+      box.textContent = "";
+      box.classList.add("hidden");
+    }
+
+    function limparBlobUrls() {
+      for (const u of state.blobUrls) {
+        try { URL.revokeObjectURL(u); } catch (e) {}
+      }
+      state.blobUrls = [];
+    }
+
+    function setProgress(pct, msg) {
+      const wrap = document.getElementById("progressWrap");
+      wrap.style.display = "block";
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("progressText").textContent = msg;
+    }
+
+    async function identificarEAtribuirArquivos(fileList, alvoPreferencial) {
+      limparErro();
+      const files = Array.from(fileList || []);
+      for (const f of files) {
+        const slice = await f.slice(0, 120).text();
+        if (slice.includes("SSOLQ134") || slice.startsWith("PFAI")) {
+          state.file134 = f;
+          document.getElementById("dz134").classList.add("loaded");
+          document.getElementById("name134").textContent = f.name + " (" + (f.size / 1048576).toFixed(1) + " MB)";
+          if (slice.startsWith("OP01") && slice.length >= 18) {
+            const ymd = slice.slice(10, 18);
+            if (/^\d{8}$/.test(ymd)) {
+              document.getElementById("dataRef").value = ymd.slice(0, 4) + "-" + ymd.slice(4, 6) + "-" + ymd.slice(6, 8);
+            }
+          }
+        } else if (slice.includes("SSOLQ068") || slice.startsWith("DIS1")) {
+          state.file068 = f;
+          document.getElementById("dz068").classList.add("loaded");
+          document.getElementById("name068").textContent = f.name + " (" + (f.size / 1048576).toFixed(1) + " MB)";
+        } else if (alvoPreferencial === "134") {
+          state.file134 = f;
+          document.getElementById("dz134").classList.add("loaded");
+          document.getElementById("name134").textContent = f.name;
+        } else {
+          state.file068 = f;
+          document.getElementById("dz068").classList.add("loaded");
+          document.getElementById("name068").textContent = f.name;
+        }
+      }
+      document.getElementById("btnProcessar").disabled = !(state.file134 && state.file068);
+    }
+
+    function bindDropzone(dzId, inputId, alvo) {
+      const dz = document.getElementById(dzId);
+      const inp = document.getElementById(inputId);
+      dz.addEventListener("click", () => inp.click());
+      inp.addEventListener("change", (e) => identificarEAtribuirArquivos(e.target.files, alvo));
+      dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dz.classList.remove("dragover");
+        identificarEAtribuirArquivos(e.dataTransfer.files, alvo);
+      });
+    }
+    bindDropzone("dz134", "file134", "134");
+    bindDropzone("dz068", "file068", "068");
+
+    document.getElementById("dataRef").valueAsDate = new Date();
+
+    const weekCache = new Map();
+    function calcularSemanaAccess(ymd) {
+      let res = weekCache.get(ymd);
+      if (res !== undefined) return res;
+      const year = (ymd.charCodeAt(0) - 48) * 1000 +
+                   (ymd.charCodeAt(1) - 48) * 100 +
+                   (ymd.charCodeAt(2) - 48) * 10 +
+                   (ymd.charCodeAt(3) - 48);
+      const month = (ymd.charCodeAt(4) - 48) * 10 + (ymd.charCodeAt(5) - 48) - 1;
+      const day = (ymd.charCodeAt(6) - 48) * 10 + (ymd.charCodeAt(7) - 48);
+      const dt = Date.UTC(year, month, day);
+      const jan1 = Date.UTC(year, 0, 1);
+      const dayOfYear = Math.floor((dt - jan1) / 86400000) + 1;
+      const jan1Sun0 = new Date(jan1).getUTCDay();
+      const week = Math.floor((dayOfYear - 1 + jan1Sun0) / 7) + 1;
+      res = year + "-" + (week < 10 ? "0" + week : String(week));
+      weekCache.set(ymd, res);
+      return res;
+    }
+
+    async function lerTextoLatin1(file) {
+      const buf = await file.arrayBuffer();
+      return new TextDecoder("iso-8859-1").decode(buf);
+    }
+
+    function parseSSOLQ068(texto068) {
+      const mapa = new Map();
+      const linhas = texto068.split(/\r?\n/);
+      for (let i = 0; i < linhas.length; i++) {
+        const l = linhas[i];
+        if (l.startsWith("DIS1") && l.length >= 23) {
+          const disegno = l.slice(4, 16).trim();
+          const desc = l.slice(22, 62).trim();
+          mapa.set(disegno, desc);
+        }
+      }
+      return mapa;
+    }
+
+    // =========================================================================
+    // ZIP COM COMPRESSÃO NATIVA DEFLATE-RAW (REDUZ XLSX DE ~25 MB PARA ~2 MB)
+    // =========================================================================
+    const CRC_TABLE = (() => {
+      const tbl = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        tbl[i] = c;
+      }
+      return tbl;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    async function deflateRaw(bytes) {
+      if (typeof CompressionStream === "undefined") {
+        return { data: bytes, method: 0 };
+      }
+      try {
+        const cs = new CompressionStream("deflate-raw");
+        const writer = cs.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        const resp = new Response(cs.readable);
+        const ab = await resp.arrayBuffer();
+        return { data: new Uint8Array(ab), method: 8 };
+      } catch (e) {
+        return { data: bytes, method: 0 };
+      }
+    }
+
+    async function criarZipAsync(arquivos, comprimir) {
+      const enc = new TextEncoder();
+      const now = new Date();
+      const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
+      const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+
+      const localChunks = [];
+      const centralChunks = [];
+      let offset = 0;
+
+      for (const arq of arquivos) {
+        const nameBytes = enc.encode(arq.name);
+        const raw = arq.data;
+        const c = crc32(raw);
+
+        let payload = raw;
+        let method = 0;
+        if (comprimir && raw.length > 128) {
+          const comp = await deflateRaw(raw);
+          payload = comp.data;
+          method = comp.method;
+        }
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const ldv = new DataView(lh.buffer);
+        ldv.setUint32(0, 0x04034b50, true);
+        ldv.setUint16(4, 20, true);
+        ldv.setUint16(6, 0x0800, true);
+        ldv.setUint16(8, method, true);
+        ldv.setUint16(10, dosTime, true);
+        ldv.setUint16(12, dosDate, true);
+        ldv.setUint32(14, c, true);
+        ldv.setUint32(18, payload.length, true);
+        ldv.setUint32(22, raw.length, true);
+        ldv.setUint16(26, nameBytes.length, true);
+        ldv.setUint16(28, 0, true);
+        lh.set(nameBytes, 30);
+
+        localChunks.push(lh, payload);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cdv = new DataView(ch.buffer);
+        cdv.setUint32(0, 0x02014b50, true);
+        cdv.setUint16(4, 20, true);
+        cdv.setUint16(6, 20, true);
+        cdv.setUint16(8, 0x0800, true);
+        cdv.setUint16(10, method, true);
+        cdv.setUint16(12, dosTime, true);
+        cdv.setUint16(14, dosDate, true);
+        cdv.setUint32(16, c, true);
+        cdv.setUint32(20, payload.length, true);
+        cdv.setUint32(24, raw.length, true);
+        cdv.setUint16(28, nameBytes.length, true);
+        cdv.setUint16(30, 0, true);
+        cdv.setUint16(32, 0, true);
+        cdv.setUint16(34, 0, true);
+        cdv.setUint16(36, 0, true);
+        cdv.setUint32(38, 0, true);
+        cdv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+
+        centralChunks.push(ch);
+        offset += lh.length + payload.length;
+      }
+
+      const centralSize = centralChunks.reduce((acc, u) => acc + u.length, 0);
+      const eocd = new Uint8Array(22);
+      const edv = new DataView(eocd.buffer);
+      edv.setUint32(0, 0x06054b50, true);
+      edv.setUint16(4, 0, true);
+      edv.setUint16(6, 0, true);
+      edv.setUint16(8, arquivos.length, true);
+      edv.setUint16(10, arquivos.length, true);
+      edv.setUint32(12, centralSize, true);
+      edv.setUint32(16, offset, true);
+      edv.setUint16(20, 0, true);
+
+      const totalLen = offset + centralSize + 22;
+      const out = new Uint8Array(totalLen);
+      let pos = 0;
+      for (const chunk of localChunks) { out.set(chunk, pos); pos += chunk.length; }
+      for (const chunk of centralChunks) { out.set(chunk, pos); pos += chunk.length; }
+      out.set(eocd, pos);
+      return out;
+    }
+
+    function colIndexToLetter(idx) {
+      let s = "";
+      let n = idx + 1;
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    function escXml(val) {
+      return String(val)
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
+        .replace(/&/g, "&amp;")
+        .replace(/\x3c/g, "&lt;")
+        .replace(/\x3e/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    async function gerarXlsxBytesAsync(dataset) {
+      const cols = dataset.cols;
+      const rows = dataset.rows;
+      const sheetName = dataset.sheetName;
+      const enc = new TextEncoder();
+      const numCols = cols.length;
+      const colLetters = cols.map((_, idx) => colIndexToLetter(idx));
+      const lastColLetter = colLetters[numCols - 1];
+      const totalRows = rows.length + 1;
+
+      const xmlParts = [];
+      xmlParts.push(
+        '\x3c?xml version="1.0" encoding="UTF-8" standalone="yes"?\x3e' +
+        '\x3cworksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"\x3e' +
+        '\x3csheetViews\x3e\x3csheetView tabSelected="1" workbookViewId="0"\x3e' +
+        '\x3cpane xSplit="4" ySplit="1" topLeftCell="E2" activePane="bottomRight" state="frozen"/\x3e' +
+        '\x3c/sheetView\x3e\x3c/sheetViews\x3e' +
+        '\x3ccols\x3e' +
+        '\x3ccol min="1" max="1" width="16" customWidth="1"/\x3e' +
+        '\x3ccol min="2" max="2" width="42" customWidth="1"/\x3e' +
+        '\x3ccol min="3" max="4" width="12" customWidth="1"/\x3e' +
+        '\x3c/cols\x3e\x3csheetData\x3e'
+      );
+
+      let hdrRow = '\x3crow r="1"\x3e';
+      for (let c = 0; c < numCols; c++) {
+        hdrRow += '\x3cc r="' + colLetters[c] + '1" s="1" t="inlineStr"\x3e\x3cis\x3e\x3ct\x3e' + escXml(cols[c]) + '\x3c/t\x3e\x3c/is\x3e\x3c/c\x3e';
+      }
+      hdrRow += '\x3c/row\x3e';
+      xmlParts.push(hdrRow);
+
+      let chunk = "";
+      for (let r = 0; r < rows.length; r++) {
+        const rowNum = r + 2;
+        const row = rows[r];
+        let rXml = '\x3crow r="' + rowNum + '"\x3e';
+        for (let c = 0; c < numCols; c++) {
+          const val = row[c];
+          if (val === null || val === undefined || val === "") continue;
+          if (typeof val === "number") {
+            rXml += '\x3cc r="' + colLetters[c] + rowNum + '"\x3e\x3cv\x3e' + val + '\x3c/v\x3e\x3c/c\x3e';
+          } else {
+            rXml += '\x3cc r="' + colLetters[c] + rowNum + '" t="inlineStr"\x3e\x3cis\x3e\x3ct\x3e' + escXml(val) + '\x3c/t\x3e\x3c/is\x3e\x3c/c\x3e';
+          }
+        }
+        rXml += '\x3c/row\x3e';
+        chunk += rXml;
+        if ((r & 511) === 511) {
+          xmlParts.push(chunk);
+          chunk = "";
+        }
+      }
+      if (chunk) xmlParts.push(chunk);
+
+      xmlParts.push('\x3c/sheetData\x3e\x3cautoFilter ref="A1:' + lastColLetter + totalRows + '"/\x3e\x3c/worksheet\x3e');
+      const sheetXmlBytes = enc.encode(xmlParts.join(""));
+
+      const contentTypes = enc.encode(
+        '\x3c?xml version="1.0" encoding="UTF-8" standalone="yes"?\x3e' +
+        '\x3cTypes xmlns="http://schemas.openxmlformats.org/package/2006/content-types"\x3e' +
+        '\x3cDefault Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/\x3e' +
+        '\x3cDefault Extension="xml" ContentType="application/xml"/\x3e' +
+        '\x3cOverride PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/\x3e' +
+        '\x3cOverride PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/\x3e' +
+        '\x3cOverride PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/\x3e' +
+        '\x3c/Types\x3e'
+      );
+
+      const rels = enc.encode(
+        '\x3c?xml version="1.0" encoding="UTF-8" standalone="yes"?\x3e' +
+        '\x3cRelationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"\x3e' +
+        '\x3cRelationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/\x3e' +
+        '\x3c/Relationships\x3e'
+      );
+
+      const wbRels = enc.encode(
+        '\x3c?xml version="1.0" encoding="UTF-8" standalone="yes"?\x3e' +
+        '\x3cRelationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"\x3e' +
+        '\x3cRelationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/\x3e' +
+        '\x3cRelationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/\x3e' +
+        '\x3c/Relationships\x3e'
+      );
+
+      const workbook = enc.encode(
+        '\x3c?xml version="1.0" encoding="UTF-8" standalone="yes"?\x3e' +
+        '\x3cworkbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"\x3e' +
+        '\x3csheets\x3e\x3csheet name="' + escXml(sheetName.slice(0, 31)) + '" sheetId="1" r:id="rId1"/\x3e\x3c/sheets\x3e' +
+        '\x3c/workbook\x3e'
+      );
+
+      const styles = enc.encode(
+        '\x3c?xml version="1.0" encoding="UTF-8" standalone="yes"?\x3e' +
+        '\x3cstyleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"\x3e' +
+        '\x3cfonts count="2"\x3e' +
+        '\x3cfont\x3e\x3csz val="11"/\x3e\x3cname val="Calibri"/\x3e\x3c/font\x3e' +
+        '\x3cfont\x3e\x3cb/\x3e\x3csz val="11"/\x3e\x3ccolor rgb="FFFFFFFF"/\x3e\x3cname val="Calibri"/\x3e\x3c/font\x3e' +
+        '\x3c/fonts\x3e' +
+        '\x3cfills count="3"\x3e' +
+        '\x3cfill\x3e\x3cpatternFill patternType="none"/\x3e\x3c/fill\x3e' +
+        '\x3cfill\x3e\x3cpatternFill patternType="gray125"/\x3e\x3c/fill\x3e' +
+        '\x3cfill\x3e\x3cpatternFill patternType="solid"\x3e\x3cfgColor rgb="FF1F4E78"/\x3e\x3cbgColor indexed="64"/\x3e\x3c/patternFill\x3e\x3c/fill\x3e' +
+        '\x3c/fills\x3e' +
+        '\x3cborders count="2"\x3e' +
+        '\x3cborder\x3e\x3cleft/\x3e\x3cright/\x3e\x3ctop/\x3e\x3cbottom/\x3e\x3cdiagonal/\x3e\x3c/border\x3e' +
+        '\x3cborder\x3e\x3cleft style="thin"\x3e\x3ccolor rgb="FFD9E1F2"/\x3e\x3c/left\x3e\x3cright style="thin"\x3e\x3ccolor rgb="FFD9E1F2"/\x3e\x3c/right\x3e\x3ctop style="thin"\x3e\x3ccolor rgb="FFD9E1F2"/\x3e\x3c/top\x3e\x3cbottom style="thin"\x3e\x3ccolor rgb="FFD9E1F2"/\x3e\x3c/bottom\x3e\x3cdiagonal/\x3e\x3c/border\x3e' +
+        '\x3c/borders\x3e' +
+        '\x3ccellStyleXfs count="1"\x3e\x3cxf numFmtId="0" fontId="0" fillId="0" borderId="0"/\x3e\x3c/cellStyleXfs\x3e' +
+        '\x3ccellXfs count="2"\x3e' +
+        '\x3cxf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/\x3e' +
+        '\x3cxf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"\x3e\x3calignment horizontal="center" vertical="center"/\x3e\x3c/xf\x3e' +
+        '\x3c/cellXfs\x3e' +
+        '\x3ccellStyles count="1"\x3e\x3ccellStyle name="Normal" xfId="0" builtinId="0"/\x3e\x3c/cellStyles\x3e' +
+        '\x3c/styleSheet\x3e'
+      );
+
+      return await criarZipAsync([
+        { name: "[Content_Types].xml", data: contentTypes },
+        { name: "_rels/.rels", data: rels },
+        { name: "xl/_rels/workbook.xml.rels", data: wbRels },
+        { name: "xl/workbook.xml", data: workbook },
+        { name: "xl/styles.xml", data: styles },
+        { name: "xl/worksheets/sheet1.xml", data: sheetXmlBytes }
+      ], true);
+    }
+
+    async function processarTudo() {
+      limparErro();
+      const t0 = performance.now();
+      const btn = document.getElementById("btnProcessar");
+      btn.disabled = true;
+      state.xlsxCache = {};
+      limparBlobUrls();
+
+      try {
+        const gerarSem = document.getElementById("chkSemanal").checked;
+        const gerarMes = document.getElementById("chkMensal").checked;
+        const gerarEdt = document.getElementById("chkEditada").checked;
+
+        if (!gerarSem && !gerarMes && !gerarEdt) {
+          alert("Selecione pelo menos uma saída desejada.");
+          btn.disabled = false;
+          return;
+        }
+
+        const excluirSobreLinha = document.getElementById("chkSemSobreLinha").checked;
+        const apenasPP = document.getElementById("chkApenasPP").checked;
+        const bugAccess = document.getElementById("chkBugAccess").checked;
+        const qtdSemanasSoma = Math.max(1, parseInt(document.getElementById("qtdSemanas").value || "3", 10));
+        const dataRefIso = document.getElementById("dataRef").value;
+
+        setProgress(10, "Lendo arquivo mestre SSOLQ068...");
+        await sleep(15);
+        const texto068 = await lerTextoLatin1(state.file068);
+        const mapaDesc = parseSSOLQ068(texto068);
+
+        setProgress(22, "Lendo arquivo bruto SSOLQ134...");
+        await sleep(15);
+        const texto134 = await lerTextoLatin1(state.file134);
+        const linhas = texto134.split(/\r?\n/);
+
+        let ymdRef = dataRefIso ? dataRefIso.replace(/-/g, "") : "";
+        if (!ymdRef && linhas[0] && linhas[0].startsWith("OP01")) {
+          ymdRef = linhas[0].slice(10, 18);
+        }
+        if (!/^\d{8}$/.test(ymdRef)) {
+          const hoje = new Date();
+          ymdRef = String(hoje.getFullYear()) +
+                   String(hoje.getMonth() + 1).padStart(2, "0") +
+                   String(hoje.getDate()).padStart(2, "0");
+        }
+
+        setProgress(35, "Processando " + linhas.length.toLocaleString("pt-BR") + " linhas...");
+        await sleep(15);
+
+        const precisaSem = gerarSem || gerarEdt;
+        const precisaMes = gerarMes;
+
+        const semanasSet = new Set();
+        const mesesSet = new Set();
+        const pnsUnicos = new Set();
+        const grupos = new Map();
+        let linhasValidas = 0;
+
+        for (let i = 0; i < linhas.length; i++) {
+          const l = linhas[i];
+          if (l.length < 60 || !l.startsWith("PFAI")) continue;
+          if (excluirSobreLinha && l[59] === "5") continue;
+
+          linhasValidas++;
+          const disegno = l.slice(7, 19);
+          const flag = l[19];
+          const dataDa = l.slice(20, 28);
+          const mod = l.slice(55, 59).trim();
+          const sinal = l[50] === "-" ? -1 : 1;
+
+          let qtaScaled;
+          if (bugAccess) {
+            const ip = parseInt(l.slice(36, 45), 10);
+            const dp = parseInt(l.slice(45, 50), 10);
+            const valBug = dp === 0 ? ip : parseFloat(ip + "." + dp);
+            qtaScaled = Math.round(sinal * valBug * 100000);
+          } else {
+            qtaScaled = sinal * parseInt(l.slice(36, 50), 10);
+          }
+
+          pnsUnicos.add(disegno);
+          const key = disegno + "\t" + flag + "\t" + mod;
+          let reg = grupos.get(key);
+          if (!reg) {
+            reg = {
+              disegno: disegno,
+              flag: flag,
+              mod: mod,
+              sem: precisaSem ? new Map() : null,
+              mes: precisaMes ? new Map() : null
+            };
+            grupos.set(key, reg);
+          }
+
+          if (precisaSem) {
+            const sem = calcularSemanaAccess(dataDa);
+            semanasSet.add(sem);
+            reg.sem.set(sem, (reg.sem.get(sem) || 0) + qtaScaled);
+          }
+          if (precisaMes) {
+            const mes = dataDa.slice(0, 4) + "-" + dataDa.slice(4, 6);
+            mesesSet.add(mes);
+            reg.mes.set(mes, (reg.mes.get(mes) || 0) + qtaScaled);
+          }
+        }
+
+        setProgress(58, "Montando matrizes Semanal, Mensal e Editada...");
+        await sleep(15);
+
+        const semanasOrd = Array.from(semanasSet).sort();
+        const mesesOrd = Array.from(mesesSet).sort();
+
+        const regsOrdenados = Array.from(grupos.values()).sort((a, b) => {
+          if (a.disegno !== b.disegno) return a.disegno < b.disegno ? -1 : 1;
+          if (a.flag !== b.flag) return a.flag < b.flag ? -1 : 1;
+          if (a.mod !== b.mod) return a.mod < b.mod ? -1 : 1;
+          return 0;
+        });
+
+        const tagLinha = excluirSobreLinha ? "SEM sobre linha" : "COM sobre linha";
+        state.datasets = {};
+
+        if (gerarSem) {
+          const cols = ["DISEGNO", "DESCRIZIONE", "FLAG-PP-PA", "MOD-PROG"].concat(semanasOrd);
+          const rows = regsOrdenados.map(r => {
+            const row = new Array(cols.length);
+            row[0] = r.disegno;
+            row[1] = mapaDesc.get(r.disegno) || "";
+            row[2] = r.flag;
+            row[3] = r.mod;
+            for (let c = 0; c < semanasOrd.length; c++) {
+              const v = r.sem.get(semanasOrd[c]);
+              row[4 + c] = v !== undefined ? v / 100000 : null;
+            }
+            return row;
+          });
+          state.datasets.semanal = {
+            cols: cols,
+            rows: rows,
+            sheetName: "FIASA - Fabbisogno per Settiman",
+            fileName: "FIASA - Fabbisogno per Settimane " + tagLinha + "_" + ymdRef + ".xlsx",
+            label: "Baixar Semanal (" + rows.length.toLocaleString("pt-BR") + " linhas)"
+          };
+        }
+
+        if (gerarMes) {
+          const cols = ["DISEGNO", "DESCRIZIONE", "FLAG-PP-PA", "MOD-PROG"].concat(mesesOrd);
+          const rows = regsOrdenados.map(r => {
+            const row = new Array(cols.length);
+            row[0] = r.disegno;
+            row[1] = mapaDesc.get(r.disegno) || "";
+            row[2] = r.flag;
+            row[3] = r.mod;
+            for (let c = 0; c < mesesOrd.length; c++) {
+              const v = r.mes.get(mesesOrd[c]);
+              row[4 + c] = v !== undefined ? v / 100000 : null;
+            }
+            return row;
+          });
+          state.datasets.mensal = {
+            cols: cols,
+            rows: rows,
+            sheetName: "FIASA - Fabbisogno per Mese",
+            fileName: "FIASA - Fabbisogno per Mese " + tagLinha + "_" + ymdRef + ".xlsx",
+            label: "Baixar Mensal (" + rows.length.toLocaleString("pt-BR") + " linhas)"
+          };
+        }
+
+        let semanasJanela = [];
+        if (gerarEdt) {
+          const semS = calcularSemanaAccess(ymdRef);
+          const validas = semanasOrd.filter(s => s >= semS);
+          semanasJanela = validas.slice(0, qtdSemanasSoma);
+          const nomeColSoma = qtdSemanasSoma > 1 ? ("Soma até S+" + (qtdSemanasSoma - 1)) : "Soma S";
+
+          const baseEdt = apenasPP
+            ? regsOrdenados.filter(r => r.flag === "P")
+            : regsOrdenados.slice();
+
+          const itensEdt = [];
+          const somaPorDisegno = new Map();
+          let ultDis = null;
+          let acumMod = "";
+
+          for (let i = 0; i < baseEdt.length; i++) {
+            const r = baseEdt[i];
+            if (r.disegno === ultDis) {
+              if (r.mod) acumMod = acumMod ? (acumMod + ";" + r.mod) : r.mod;
+            } else {
+              ultDis = r.disegno;
+              acumMod = r.mod;
+            }
+
+            let somaJanelaScaled = 0;
+            for (let w = 0; w < semanasJanela.length; w++) {
+              somaJanelaScaled += (r.sem.get(semanasJanela[w]) || 0);
+            }
+            somaPorDisegno.set(r.disegno, (somaPorDisegno.get(r.disegno) || 0) + somaJanelaScaled);
+
+            itensEdt.push({
+              reg: r,
+              modelosProg: acumMod,
+              numCaract: acumMod.length,
+              somaJanelaScaled: somaJanelaScaled
+            });
+          }
+
+          itensEdt.sort((a, b) => {
+            if (b.numCaract !== a.numCaract) return b.numCaract - a.numCaract;
+            if (a.reg.disegno !== b.reg.disegno) return a.reg.disegno < b.reg.disegno ? -1 : 1;
+            if (b.reg.mod !== a.reg.mod) return b.reg.mod < a.reg.mod ? -1 : 1;
+            return 0;
+          });
+
+          const cols = [
+            "DISEGNO", "DESCRIZIONE", "FLAG-PP-PA", "MOD-PROG",
+            "Modelos Prog", "Num.caract", "Soma Total", nomeColSoma
+          ].concat(semanasOrd);
+
+          const rows = itensEdt.map(item => {
+            const r = item.reg;
+            const row = new Array(cols.length);
+            row[0] = r.disegno;
+            row[1] = mapaDesc.get(r.disegno) || "";
+            row[2] = r.flag;
+            row[3] = r.mod;
+            row[4] = item.modelosProg;
+            row[5] = item.numCaract;
+            row[6] = (somaPorDisegno.get(r.disegno) || 0) / 100000;
+            row[7] = item.somaJanelaScaled / 100000;
+            for (let c = 0; c < semanasOrd.length; c++) {
+              const v = r.sem.get(semanasOrd[c]);
+              row[8 + c] = v !== undefined ? v / 100000 : null;
+            }
+            return row;
+          });
+
+          state.datasets.editada = {
+            cols: cols,
+            rows: rows,
+            sheetName: "FIASA - Fabbisogno per Settiman",
+            fileName: "FIASA - Fabbisogno per Settimane " + tagLinha + " editado soma S ate S+" + (qtdSemanasSoma - 1) + "_" + ymdRef + ".xlsx",
+            label: "Baixar Editada S até S+" + (qtdSemanasSoma - 1) + " (" + rows.length.toLocaleString("pt-BR") + " linhas)"
+          };
+        }
+
+        // Pré-gera os arquivos .xlsx compactados e o .zip para criar links nativos de download
+        const ordemChaves = ["editada", "semanal", "mensal"].filter(k => state.datasets[k]);
+        let stepPct = 70;
+        const inc = Math.floor(24 / Math.max(1, ordemChaves.length));
+
+        for (const chave of ordemChaves) {
+          setProgress(stepPct, "Compactando Excel (" + chave + ")...");
+          await sleep(15);
+          const bytes = await gerarXlsxBytesAsync(state.datasets[chave]);
+          state.xlsxCache[chave] = bytes;
+          stepPct += inc;
+        }
+
+        let zipBytes = null;
+        if (ordemChaves.length > 1) {
+          setProgress(95, "Empacotando arquivo .ZIP...");
+          await sleep(15);
+          const listaZip = ordemChaves.map(k => ({
+            name: state.datasets[k].fileName,
+            data: state.xlsxCache[k]
+          }));
+          // Os .xlsx internos já estão compactados em DEFLATE, então no ZIP externo usamos STORE (muito rápido)
+          zipBytes = await criarZipAsync(listaZip, false);
+        }
+
+        setProgress(100, "Concluído! Planilhas prontas para download.");
+        const dtSeg = ((performance.now() - t0) / 1000).toFixed(2);
+        document.getElementById("statusTempo").textContent = "Processado e compactado em " + dtSeg + "s";
+
+        state.meta = {
+          dataFormatada: ymdRef.slice(6, 8) + "/" + ymdRef.slice(4, 6) + "/" + ymdRef.slice(0, 4),
+          ymdRef: ymdRef,
+          linhasValidas: linhasValidas,
+          pnsUnicos: pnsUnicos.size,
+          semanasJanela: semanasJanela,
+          qtdSemanasSoma: qtdSemanasSoma,
+          zipBytes: zipBytes
+        };
+
+        renderResultados();
+      } catch (err) {
+        console.error(err);
+        mostrarErro("Erro durante o processamento:\n" + (err && err.stack ? err.stack : String(err)));
+        setProgress(0, "Erro no processamento.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("btnProcessar").addEventListener("click", processarTudo);
+
+    function criarLinkDownloadNativo(bytes, fileName, mime, textoBotao, classeBtn) {
+      const blob = new Blob([bytes], { type: mime });
+      const url = URL.createObjectURL(blob);
+      state.blobUrls.push(url);
+
+      const mb = (bytes.length / 1048576).toFixed(2);
+      const a = document.createElement("a");
+      a.className = "btn " + classeBtn;
+      a.href = url;
+      a.download = fileName;
+      a.textContent = textoBotao + " [" + mb + " MB]";
+      return a;
+    }
+
+    function renderResultados() {
+      document.getElementById("placeholderMsg").classList.add("hidden");
+      document.getElementById("resultsSection").classList.remove("hidden");
+
+      const m = state.meta;
+      document.getElementById("kpiData").textContent = m.dataFormatada;
+      document.getElementById("kpiLinhas").textContent = m.linhasValidas.toLocaleString("pt-BR");
+      document.getElementById("kpiPns").textContent = m.pnsUnicos.toLocaleString("pt-BR");
+      document.getElementById("kpiJanelaLabel").textContent = "Janela S até S+" + (m.qtdSemanasSoma - 1);
+      document.getElementById("kpiJanela").textContent = m.semanasJanela.length ? m.semanasJanela.join(" | ") : "N/A";
+
+      // Links nativos de download (anchor blob) (zero async no clique!)
+      const dlBar = document.getElementById("downloadButtons");
+      dlBar.innerHTML = "";
+      const ordemChaves = ["editada", "semanal", "mensal"].filter(k => state.datasets[k]);
+
+      for (const chave of ordemChaves) {
+        const ds = state.datasets[chave];
+        const link = criarLinkDownloadNativo(
+          state.xlsxCache[chave],
+          ds.fileName,
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          ds.label,
+          "btn-outline"
+        );
+        dlBar.appendChild(link);
+      }
+
+      if (m.zipBytes) {
+        const linkZip = criarLinkDownloadNativo(
+          m.zipBytes,
+          "FIASA_Fabbisogno_Saidas_" + m.ymdRef + ".zip",
+          "application/zip",
+          "Baixar Todas (.ZIP)",
+          "btn-zip"
+        );
+        dlBar.appendChild(linkZip);
+      }
+
+      const hint = document.getElementById("dlHint");
+      if (state.inIframe) {
+        hint.textContent = "Dica: se o SharePoint bloquear o clique dentro deste quadro embutido, clique no botão 'Abrir em Nova Aba' no topo da página ou use botão direito → 'Salvar link como...'.";
+      } else {
+        hint.textContent = "Clique em qualquer botão acima para baixar imediatamente (arquivos .xlsx compactados prontos em memória).";
+      }
+
+      const tabsBar = document.getElementById("tabsBar");
+      tabsBar.innerHTML = "";
+      const titulos = {
+        editada: "Editada (S até S+" + (m.qtdSemanasSoma - 1) + ")",
+        semanal: "Semanal",
+        mensal: "Mensal"
+      };
+
+      ordemChaves.forEach((chave, idx) => {
+        const b = document.createElement("button");
+        b.className = "tab-btn" + (idx === 0 ? " active" : "");
+        b.textContent = titulos[chave];
+        b.dataset.tab = chave;
+        b.onclick = () => selecionarAba(chave);
+        tabsBar.appendChild(b);
+      });
+
+      selecionarAba(ordemChaves[0]);
+    }
+
+    function selecionarAba(chave) {
+      state.activeTab = chave;
+      state.sortColIdx = -1;
+      state.sortAsc = true;
+      state.page = 1;
+
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === chave);
+      });
+
+      const ds = state.datasets[chave];
+      const modsSet = new Set();
+      for (const r of ds.rows) if (r[3]) modsSet.add(r[3]);
+      const selMod = document.getElementById("filtroMod");
+      const modAtual = selMod.value;
+      selMod.innerHTML = '\x3coption value=""\x3eTodos os modelos\x3c/option\x3e';
+      Array.from(modsSet).sort().forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = m;
+        selMod.appendChild(opt);
+      });
+      if (modsSet.has(modAtual)) selMod.value = modAtual;
+
+      aplicarFiltros();
+    }
+
+    function aplicarFiltros() {
+      const ds = state.datasets[state.activeTab];
+      if (!ds) return;
+
+      const busca = document.getElementById("filtroBusca").value.trim().toUpperCase();
+      const termos = busca ? busca.split(",").map(t => t.trim()).filter(Boolean) : [];
+      const modSel = document.getElementById("filtroMod").value;
+      const flagSel = document.getElementById("filtroFlag").value;
+
+      let res = ds.rows.filter(r => {
+        if (modSel && r[3] !== modSel) return false;
+        if (flagSel && r[2] !== flagSel) return false;
+        if (termos.length > 0) {
+          const dis = (r[0] || "").toUpperCase();
+          const desc = (r[1] || "").toUpperCase();
+          let ok = false;
+          for (let i = 0; i < termos.length; i++) {
+            if (dis.includes(termos[i]) || desc.includes(termos[i])) { ok = true; break; }
+          }
+          if (!ok) return false;
+        }
+        return true;
+      });
+
+      if (state.sortColIdx >= 0) {
+        const idx = state.sortColIdx;
+        const dir = state.sortAsc ? 1 : -1;
+        res = res.slice().sort((a, b) => {
+          const va = a[idx], vb = b[idx];
+          if (va === vb) return 0;
+          if (va === null || va === undefined) return 1;
+          if (vb === null || vb === undefined) return -1;
+          if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+          return String(va).localeCompare(String(vb)) * dir;
+        });
+      }
+
+      state.filteredRows = res;
+      state.page = 1;
+      renderTabela();
+      renderGrafico();
+    }
+
+    function renderTabela() {
+      const ds = state.datasets[state.activeTab];
+      const rows = state.filteredRows;
+      const total = rows.length;
+      const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+
+      const start = (state.page - 1) * state.pageSize;
+      const end = Math.min(total, start + state.pageSize);
+      const slice = rows.slice(start, end);
+
+      const thead = document.getElementById("tableHead");
+      thead.innerHTML = "";
+      const trH = document.createElement("tr");
+      ds.cols.forEach((col, idx) => {
+        const th = document.createElement("th");
+        const seta = state.sortColIdx === idx ? (state.sortAsc ? " ▲" : " ▼") : "";
+        th.textContent = col + seta;
+        th.onclick = () => {
+          if (state.sortColIdx === idx) state.sortAsc = !state.sortAsc;
+          else { state.sortColIdx = idx; state.sortAsc = true; }
+          aplicarFiltros();
+        };
+        trH.appendChild(th);
+      });
+      thead.appendChild(trH);
+
+      const tbody = document.getElementById("tableBody");
+      const htmlRows = [];
+      for (let i = 0; i < slice.length; i++) {
+        const r = slice[i];
+        let cells = "\x3ctr\x3e";
+        for (let c = 0; c < ds.cols.length; c++) {
+          const v = r[c];
+          if (v === null || v === undefined || v === "") {
+            cells += "\x3ctd\x3e\x3c/td\x3e";
+          } else if (typeof v === "number") {
+            const fmt = Number.isInteger(v) ? v.toLocaleString("pt-BR") : v.toLocaleString("pt-BR", { maximumFractionDigits: 5 });
+            cells += '\x3ctd class="num"\x3e' + fmt + "\x3c/td\x3e";
+          } else {
+            cells += "\x3ctd\x3e" + escXml(v) + "\x3c/td\x3e";
+          }
+        }
+        cells += "\x3c/tr\x3e";
+        htmlRows.push(cells);
+      }
+      tbody.innerHTML = htmlRows.join("");
+
+      const inicioDisp = total === 0 ? 0 : start + 1;
+      document.getElementById("pagInfo").textContent =
+        "Exibindo " + inicioDisp + "–" + end + " de " + total.toLocaleString("pt-BR") +
+        " registros filtrados (total na aba: " + ds.rows.length.toLocaleString("pt-BR") + ")";
+      document.getElementById("pagNum").textContent = "Página " + state.page + " de " + totalPages;
+      document.getElementById("btnPrevPage").disabled = state.page <= 1;
+      document.getElementById("btnNextPage").disabled = state.page >= totalPages;
+    }
+
+    function renderGrafico() {
+      const ds = state.datasets[state.activeTab];
+      const box = document.getElementById("chartBox");
+      const periodoIndices = [];
+      const labels = [];
+
+      ds.cols.forEach((c, idx) => {
+        if (/^20\d{2}-\d{2}$/.test(c)) {
+          periodoIndices.push(idx);
+          labels.push(c);
+        }
+      });
+
+      if (periodoIndices.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+
+      const totais = new Array(periodoIndices.length).fill(0);
+      for (const r of state.filteredRows) {
+        for (let p = 0; p < periodoIndices.length; p++) {
+          const v = r[periodoIndices[p]];
+          if (typeof v === "number") totais[p] += v;
+        }
+      }
+
+      const canvas = document.getElementById("chartCanvas");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(600, rect.width) * dpr;
+      canvas.height = 240 * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const W = canvas.width / dpr;
+      const H = 240;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 72, padR = 16, padT = 18, padB = 46;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxVal = Math.max(1, ...totais);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "11px Segoe UI, sans-serif";
+      ctx.textAlign = "right";
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + plotH - (g / 4) * plotH;
+        const val = (g / 4) * maxVal;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(Math.round(val).toLocaleString("pt-BR"), padL - 8, y + 4);
+      }
+
+      const step = plotW / labels.length;
+      const barW = Math.max(2, step * 0.68);
+      ctx.fillStyle = "#1f4e78";
+
+      for (let i = 0; i < labels.length; i++) {
+        const hBar = (totais[i] / maxVal) * plotH;
+        const x = padL + i * step + (step - barW) / 2;
+        const y = padT + plotH - hBar;
+        ctx.fillRect(x, y, barW, hBar);
+
+        const salto = labels.length > 24 ? 3 : 1;
+        if (i % salto === 0) {
+          ctx.save();
+          ctx.translate(x + barW / 2, padT + plotH + 8);
+          ctx.rotate(-Math.PI / 5);
+          ctx.fillStyle = "#475569";
+          ctx.textAlign = "right";
+          ctx.fillText(labels[i], 0, 6);
+          ctx.restore();
+          ctx.fillStyle = "#1f4e78";
+        }
+      }
+    }
+
+    document.getElementById("filtroBusca").addEventListener("input", aplicarFiltros);
+    document.getElementById("filtroMod").addEventListener("change", aplicarFiltros);
+    document.getElementById("filtroFlag").addEventListener("change", aplicarFiltros);
+    document.getElementById("btnLimparFiltros").addEventListener("click", () => {
+      document.getElementById("filtroBusca").value = "";
+      document.getElementById("filtroMod").value = "";
+      document.getElementById("filtroFlag").value = "";
+      aplicarFiltros();
+    });
+    document.getElementById("btnPrevPage").addEventListener("click", () => {
+      if (state.page > 1) { state.page--; renderTabela(); }
+    });
+    document.getElementById("btnNextPage").addEventListener("click", () => {
+      const totalPages = Math.max(1, Math.ceil(state.filteredRows.length / state.pageSize));
+      if (state.page < totalPages) { state.page++; renderTabela(); }
+    });
+    window.addEventListener("resize", () => { if (state.activeTab) renderGrafico(); });
+  </script>
+</body>
+</html>
