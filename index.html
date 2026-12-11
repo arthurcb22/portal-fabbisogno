@@ -4,2204 +4,1842 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portal Fabbisogno | FIASA</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --primary: #1f4e78;
-      --primary-dark: #153654;
-      --primary-light: #e9f1f8;
-      --accent: #0f766e;
-      --bg: #f3f6fa;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #dbe3ee;
-      --success-bg: #ecfdf5;
-      --success-border: #6ee7b7;
-      --success-text: #065f46;
-      --warn-bg: #fffbeb;
-      --warn-border: #f59e0b;
-      --warn-text: #92400e;
-      --err-bg: #fef2f2;
-      --err-border: #ef4444;
-      --err-text: #991b1b;
+      --navy: #1F4E78;
+      --navy-dark: #163A59;
+      --teal: #0F766E;
+      --teal-dark: #0B5D57;
+      --amber: #D97706;
+      --bg: #F3F6FA;
+      --card: #FFFFFF;
+      --border: #DCE4EE;
+      --text: #1E293B;
+      --muted: #64748B;
+      --success-bg: #ECFDF5;
+      --success-border: #A7F3D0;
+      --success-text: #065F46;
+      --info-bg: #EFF6FF;
+      --info-border: #BFDBFE;
+      --info-text: #1E40AF;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --danger-text: #991B1B;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
     }
 
-    * { box-sizing: border-box; }
-    body {
+    * {
+      box-sizing: border-box;
       margin: 0;
-      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
+      min-height: 100vh;
     }
 
-    header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff;
-      padding: 18px 28px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #FFFFFF;
+      padding: 16px 28px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
-    header h1 {
-      margin: 0 0 4px 0;
-      font-size: 1.42rem;
+
+    .topbar-inner {
+      max-width: 1420px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
-    header p {
-      margin: 0;
-      font-size: 0.88rem;
-      opacity: 0.9;
+
+    .brand p {
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.82);
     }
 
-    .header-actions {
+    .topbar-actions {
       display: flex;
-      gap: 10px;
       align-items: center;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
-    .btn-header {
-      background: rgba(255, 255, 255, 0.15);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.42);
-      border-radius: 8px;
-      padding: 8px 13px;
-      font-size: 0.85rem;
+    .badge-version {
+      font-size: 0.76rem;
       font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.15s ease;
-    }
-    .btn-header:hover { background: rgba(255, 255, 255, 0.28); }
-
-    .badge-conn {
-      font-size: 0.78rem;
-      font-weight: 700;
       padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-    }
-    .badge-conn.online { background: #10b981; border-color: #34d399; color: #fff; }
-
-    .container {
-      max-width: 1540px;
-      margin: 18px auto;
-      padding: 0 20px 44px 20px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #E2E8F0;
     }
 
-    /* NAVEGAÇÃO PRINCIPAL */
-    .main-nav {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-    .nav-pill {
-      padding: 11px 20px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: #334155;
-      font-size: 0.94rem;
-      font-weight: 700;
-      cursor: pointer;
+    .btn-upload-portal {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      transition: all 0.15s ease;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      background: var(--teal);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 18px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      transition: background 0.18s ease, transform 0.12s ease;
+      cursor: pointer;
     }
-    .nav-pill:hover { border-color: var(--primary); color: var(--primary); }
-    .nav-pill.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      box-shadow: 0 3px 10px rgba(31, 78, 120, 0.22);
+
+    .btn-upload-portal:hover {
+      background: #118A80;
+      transform: translateY(-1px);
+    }
+
+    .btn-upload-portal:active {
+      transform: translateY(0);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1420px;
+      margin: 24px auto 48px;
+      padding: 0 24px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      color: var(--navy);
+    }
+
+    .tab-btn.active {
+      color: var(--navy);
+      border-bottom-color: var(--navy);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Banner Power Apps */
+    .portal-banner {
+      background: linear-gradient(90deg, #ECFDF5 0%, #F0F9FF 100%);
+      border: 1px solid #BAE6FD;
+      border-left: 5px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .portal-banner-text h2 {
+      font-size: 1rem;
+      color: var(--navy-dark);
+      margin-bottom: 2px;
+    }
+
+    .portal-banner-text p {
+      font-size: 0.88rem;
+      color: #334155;
+    }
+
+    /* Grid & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-      margin-bottom: 18px;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
     }
-    .card h2 {
-      margin: 0 0 14px 0;
-      font-size: 1.05rem;
-      color: var(--primary-dark);
+
+    .card-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .grid-top {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 18px;
-    }
-    @media (max-width: 1024px) {
-      .grid-top { grid-template-columns: 1fr; }
-    }
-
-    .upload-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    @media (max-width: 640px) {
-      .upload-grid { grid-template-columns: 1fr; }
-    }
-
+    /* Dropzones */
     .dropzone {
-      border: 2px dashed #b6c6dc;
+      border: 2px dashed #B8C7D9;
       border-radius: 10px;
-      padding: 18px 14px;
-      text-align: center;
-      background: #f8fafd;
+      padding: 16px;
+      background: #F8FAFC;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      margin-bottom: 12px;
       cursor: pointer;
-      transition: all 0.18s ease;
+      position: relative;
     }
+
+    .dropzone:last-child {
+      margin-bottom: 0;
+    }
+
     .dropzone:hover, .dropzone.dragover {
-      border-color: var(--primary);
-      background: var(--primary-light);
+      border-color: var(--navy);
+      background: #EEF5FC;
     }
+
     .dropzone.loaded {
       border-style: solid;
-      border-color: #10b981;
-      background: var(--success-bg);
+      border-color: #10B981;
+      background: #ECFDF5;
     }
-    .dropzone input[type="file"] { display: none; }
-    .dz-title { font-weight: 700; font-size: 0.95rem; color: var(--primary-dark); margin-bottom: 4px; }
-    .dz-sub { font-size: 0.8rem; color: var(--muted); }
-    .dz-file { margin-top: 8px; font-size: 0.82rem; font-weight: 600; color: var(--success-text); word-break: break-all; }
 
-    .params-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px 16px;
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
     }
+
+    .dropzone-label {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .dropzone-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .dropzone-file {
+      margin-top: 6px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--success-text);
+    }
+
+    /* Form Controls */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .field label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.83rem;
       font-weight: 600;
-      color: #334155;
-      margin-bottom: 4px;
+      color: var(--text);
+      margin-bottom: 5px;
     }
+
     .field input[type="date"],
     .field input[type="number"],
     .field input[type="text"],
-    .field input[type="url"],
     .field select {
       width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
+      padding: 9px 12px;
+      border: 1px solid #CBD5E1;
       border-radius: 8px;
       font-size: 0.9rem;
       color: var(--text);
-      background: #fff;
+      background: #FFFFFF;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .checks-row {
+    .field input:focus, .field select:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(31, 78, 120, 0.14);
+    }
+
+    .checks-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px 18px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
+      gap: 14px;
+      margin-bottom: 14px;
     }
-    .chk {
+
+    .check-item {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 0.87rem;
+      font-size: 0.88rem;
+      font-weight: 500;
       cursor: pointer;
       user-select: none;
     }
-    .chk input { width: 16px; height: 16px; accent-color: var(--primary); }
 
-    details.adv { margin-top: 10px; font-size: 0.84rem; color: var(--muted); }
-    details.adv summary { cursor: pointer; font-weight: 600; color: #475569; }
-
-    .actions-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-top: 14px;
+    .check-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--navy);
+      cursor: pointer;
     }
 
-    .btn {
-      border: none;
+    details.advanced {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 16px;
-      font-size: 0.89rem;
-      font-weight: 600;
+      font-size: 0.86rem;
+    }
+
+    details.advanced summary {
       cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    details.advanced .check-item {
+      margin-top: 10px;
+    }
+
+    /* Buttons */
+    .btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-size: 0.93rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
       text-decoration: none;
-      transition: background 0.15s ease, transform 0.05s ease;
     }
-    .btn:active { transform: translateY(1px); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
-    .btn-outline { background: #fff; color: var(--primary-dark); border: 1px solid #b8c7dc; }
-    .btn-outline:hover:not(:disabled) { background: var(--primary-light); }
-    .btn-zip { background: var(--accent); color: #fff; }
-    .btn-zip:hover:not(:disabled) { background: #0d5e57; }
-    .btn-sp { background: #0369a1; color: #fff; }
-    .btn-sp:hover:not(:disabled) { background: #075985; }
-    .btn-sm { padding: 6px 11px; font-size: 0.81rem; }
 
-    .progress-wrap { display: none; margin-top: 14px; }
-    .progress-bar-bg { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), #2b7de9); transition: width 0.15s ease; }
-    .progress-text { font-size: 0.83rem; color: var(--primary-dark); font-weight: 600; margin-top: 5px; }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
+    .btn-primary {
+      background: var(--navy);
+      color: #FFFFFF;
+      width: 100%;
+      padding: 13px 20px;
+      font-size: 0.98rem;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--navy-dark);
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--navy);
+      border: 1px solid #B8C7D9;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #F1F5F9;
+      border-color: var(--navy);
+    }
+
+    .btn-teal {
+      background: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .btn-teal:hover:not(:disabled) {
+      background: var(--teal-dark);
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      margin-top: 14px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert.show {
+      display: flex;
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .alert-info {
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      color: var(--info-text);
+    }
+
+    .alert-danger {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    /* KPIs */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--navy);
+      word-break: break-word;
+    }
+
+    /* Downloads Bar */
+    .downloads-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
       margin-bottom: 18px;
     }
-    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); font-weight: 700; }
-    .kpi-val { font-size: 1.28rem; font-weight: 700; color: var(--primary-dark); margin-top: 4px; }
 
-    .tabs { display: flex; gap: 8px; border-bottom: 2px solid var(--border); margin-bottom: 14px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 9px 16px; border: none; background: transparent; font-size: 0.92rem; font-weight: 600;
-      color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px;
-    }
-    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
-
-    .filters-bar {
-      display: grid;
-      grid-template-columns: 2.2fr 1.2fr 0.9fr auto;
-      gap: 12px;
-      align-items: end;
-      margin-bottom: 12px;
-    }
-    @media (max-width: 900px) { .filters-bar { grid-template-columns: 1fr; } }
-
-    .table-wrap { width: 100%; overflow: auto; max-height: 490px; border: 1px solid var(--border); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; white-space: nowrap; }
-    thead th {
-      position: sticky; top: 0; z-index: 2; background: var(--primary); color: #fff;
-      font-weight: 600; padding: 9px 10px; text-align: left;
-      border-right: 1px solid rgba(255, 255, 255, 0.15); cursor: pointer; user-select: none;
-    }
-    thead th:hover { background: var(--primary-dark); }
-    tbody td { padding: 7px 10px; border-bottom: 1px solid #edf2f7; border-right: 1px solid #f1f5f9; }
-    tbody tr:nth-child(even) { background: #fafcff; }
-    tbody tr:hover { background: #eef5fc; }
-    td.num { text-align: right; font-variant-numeric: tabular-nums; }
-
-    .pagination {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.84rem; color: var(--muted);
-    }
-    .pag-btns { display: flex; gap: 6px; align-items: center; }
-    .pag-btns button { padding: 5px 11px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; font-weight: 600; }
-    .pag-btns button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .chart-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
-    .chart-box h3 { margin: 0 0 10px 0; font-size: 0.95rem; color: var(--primary-dark); }
-    canvas#chartCanvas { width: 100%; height: 240px; display: block; }
-
-    .alert { padding: 12px 16px; border-radius: 9px; font-size: 0.88rem; margin-bottom: 16px; }
-    .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
-    .alert-success { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text); }
-    .alert-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
-    .alert-error { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); white-space: pre-wrap; }
-
-    .history-toolbar {
-      display: grid;
-      grid-template-columns: 1.8fr 1fr auto auto;
-      gap: 10px;
-      align-items: end;
+    /* Sub-tabs */
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
       margin-bottom: 14px;
+      flex-wrap: wrap;
     }
-    @media (max-width: 900px) { .history-toolbar { grid-template-columns: 1fr; } }
 
-    .tag-origem {
+    .sub-tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    /* Filters */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr 0.8fr auto;
+      gap: 12px;
+      margin-bottom: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 860px) {
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .table-meta {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Data Table */
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: auto;
+      max-height: 460px;
+      background: #FFFFFF;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 600;
+      text-align: left;
+      padding: 9px 11px;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      z-index: 2;
+    }
+
+    tbody td {
+      padding: 7px 11px;
+      border-bottom: 1px solid #EDF2F7;
+      border-right: 1px solid #F1F5F9;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #F8FAFC;
+    }
+
+    tbody tr:hover {
+      background: #EAF2FB;
+    }
+
+    td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Chart */
+    .chart-box {
+      margin-top: 20px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FFFFFF;
+    }
+
+    .chart-box h3 {
+      font-size: 0.94rem;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
     }
-    .tag-sp { background: #e0f2fe; color: #0369a1; }
-    .tag-local { background: #f1f5f9; color: #475569; }
-    .tag-tipo { background: #ecfdf5; color: #047857; margin-left: 4px; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52);
-      display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px;
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
-    .modal-card {
-      background: #fff; border-radius: 12px; max-width: 680px; width: 100%;
-      padding: 22px 24px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
-    }
-    .modal-card h3 { margin: 0 0 10px 0; color: var(--primary-dark); }
-    .modal-card p { font-size: 0.86rem; color: var(--muted); margin: 0 0 14px 0; }
 
-    .hidden { display: none !important; }
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Portal Fabbisogno FIASA — Consulta &amp; Geração</h1>
-      <p>Navegue pelos arquivos antigos do portal ou gere novas planilhas (Semanal, Mensal e Editada) com envio automático para o SharePoint.</p>
-    </div>
-    <div class="header-actions">
-      <span class="badge-conn" id="badgeConn">SharePoint: Modo Local</span>
-      <a class="btn-header" id="btnAbrirPastaSP" href="#" target="_blank" rel="noopener noreferrer">Pasta no SharePoint ↗</a>
-      <button class="btn-header" id="btnConfigModal">Configurar Integração</button>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">📊</div>
+        <div>
+          <h1>Portal Fabbisogno FIASA</h1>
+          <p>Extrator de Fabbisogno (.txt → .xlsx) e Consulta Analítica</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="badge-version">v5 • Processamento Local</span>
+        <a
+          id="btnTopUploadFabbisogno"
+          class="btn-upload-portal"
+          href="https://apps.powerapps.com/play/e/default-d852d5cd-724c-4128-8812-ffa5db3f8507/a/bd50f006-79a0-4f01-98a8-b331029c641c?tenantId=d852d5cd-724c-4128-8812-ffa5db3f8507&amp;hint=e0acc7ed-cf39-472d-9c64-bed87f0a3368&amp;sourcetime=1796988114827"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Abrir aplicativo Power Apps para enviar novas planilhas e consultar o histórico no SharePoint"
+        >
+          📤 Upload Fabbisogno ↗
+        </a>
+      </div>
     </div>
   </header>
 
-  <div class="container">
-    <div id="globalNotice" class="alert alert-success hidden"></div>
-    <div id="errorBox" class="alert alert-error hidden"></div>
+  <main class="container">
 
-    <!-- NAVEGAÇÃO PRINCIPAL: HISTÓRICO vs GERAR NOVO -->
-    <div class="main-nav">
-      <button class="nav-pill active" id="navHistorico">Arquivos Antigos / Histórico do Portal</button>
-      <button class="nav-pill" id="navGerar">Gerar Novo Fabbisogno</button>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- PÁGINA 1: ARQUIVOS ANTIGOS / HISTÓRICO DO PORTAL                      -->
-    <!-- ===================================================================== -->
-    <section id="secHistorico">
-      <div class="card">
-        <h2>
-          <span>Histórico de Planilhas Geradas</span>
-          <span style="font-size:0.82rem;font-weight:500;color:var(--muted);" id="histStatus">Pronto</span>
-        </h2>
-
-        <div id="histSemFlowWarn" class="alert alert-warn hidden">
-          <strong>Integração automática ainda não vinculada:</strong> cole a URL do fluxo HTTP do Power Automate em <strong>Configurar Integração</strong> (ou diretamente no topo do código em <code>PORTAL_CONFIG.POWER_AUTOMATE_URL</code>) para listar e salvar direto na pasta do SharePoint. Enquanto isso, você já pode abrir qualquer <code>.xlsx</code> antigo do computador ou consultar os arquivos salvos localmente no navegador.
-        </div>
-
-        <div class="history-toolbar">
-          <div class="field">
-            <label for="histBusca">Buscar arquivo antigo (por nome, data ou tipo)</label>
-            <input type="text" id="histBusca" placeholder="Ex: 20261209, editado, Mese, Settimane..." />
-          </div>
-          <div class="field">
-            <label for="histTipo">Filtrar tipo</label>
-            <select id="histTipo">
-              <option value="">Todos os tipos</option>
-              <option value="editada">Editada (S até S+N)</option>
-              <option value="semanal">Semanal (Settimane)</option>
-              <option value="mensal">Mensal (Mese)</option>
-            </select>
-          </div>
-          <button class="btn btn-primary" id="btnAtualizarHist">Atualizar Lista</button>
-          <button class="btn btn-outline" id="btnAbrirLocalXlsx">Abrir .xlsx do PC</button>
-          <input type="file" id="inputLocalXlsx" accept=".xlsx" class="hidden" />
-        </div>
-
-        <div class="table-wrap" style="max-height:360px;">
-          <table>
-            <thead>
-              <tr>
-                <th>Arquivo</th>
-                <th>Origem / Tipo</th>
-                <th>Data / Modificação</th>
-                <th>Tamanho</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody id="histTableBody">
-              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">Nenhum arquivo carregado ainda.</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <!-- BANNER DE INTEGRAÇÃO COM O APP DO POWER APPS -->
+    <section class="portal-banner">
+      <div class="portal-banner-text">
+        <h2>Quer enviar as planilhas geradas para a pasta oficial ou consultar arquivos antigos?</h2>
+        <p>
+          Gere os arquivos <strong>.xlsx</strong> abaixo em segundos e clique em <strong>Upload Fabbisogno</strong> para abrir o aplicativo no Power Apps (disponível 24h) e publicar ou visualizar direto no SharePoint.
+        </p>
       </div>
+      <a
+        class="btn btn-teal"
+        href="https://apps.powerapps.com/play/e/default-d852d5cd-724c-4128-8812-ffa5db3f8507/a/bd50f006-79a0-4f01-98a8-b331029c641c?tenantId=d852d5cd-724c-4128-8812-ffa5db3f8507&amp;hint=e0acc7ed-cf39-472d-9c64-bed87f0a3368&amp;sourcetime=1796988114827"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        📤 Abrir Upload Fabbisogno (Power Apps) ↗
+      </a>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- PÁGINA 2: GERAR NOVO FABBISOGNO                                       -->
-    <!-- ===================================================================== -->
-    <section id="secGerar" class="hidden">
-      <div class="grid-top">
+    <!-- ABAS PRINCIPAIS -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="gerar">⚙️ Gerar Novo Fabbisogno (.txt → .xlsx)</button>
+      <button class="tab-btn" data-tab="consultar">🔎 Consultar Planilha .xlsx do PC</button>
+    </div>
+
+    <!-- =========================================================
+         ABA 1: GERAR NOVO FABBISOGNO
+         ========================================================= -->
+    <section id="tab-gerar" class="tab-panel active">
+      <div class="grid-2">
+        <!-- Card 1: Upload dos arquivos .txt -->
         <div class="card">
-          <h2>1. Arquivos Brutos (.txt)</h2>
-          <div class="upload-grid">
-            <div class="dropzone" id="dz134">
-              <input type="file" id="file134" accept=".txt" multiple />
-              <div class="dz-title">SSOLQ134 (Fabbisogno)</div>
-              <div class="dz-sub">Clique ou arraste o arquivo aqui<br/>(pode arrastar os 2 juntos)</div>
-              <div class="dz-file" id="name134">Nenhum arquivo selecionado</div>
-            </div>
-            <div class="dropzone" id="dz068">
-              <input type="file" id="file068" accept=".txt" multiple />
-              <div class="dz-title">SSOLQ068 (Anagrafica / Descrições)</div>
-              <div class="dz-sub">Clique ou arraste o arquivo aqui<br/>(cruzamento DISEGNO → DESCRIZIONE)</div>
-              <div class="dz-file" id="name068">Nenhum arquivo selecionado</div>
-            </div>
+          <div class="card-title">1. Arquivos Brutos (.txt)</div>
+
+          <div class="dropzone" id="dz134">
+            <input type="file" id="file134" accept=".txt,.TXT" />
+            <span class="dropzone-label">📄 SSOLQ134 (Fabbisogno)</span>
+            <span class="dropzone-sub">Arraste o arquivo aqui ou clique para selecionar</span>
+            <div class="dropzone-file" id="status134"></div>
           </div>
 
-          <div class="actions-bar">
-            <button class="btn btn-primary" id="btnProcessar" disabled>Processar e Gerar Planilhas</button>
-            <span id="statusTempo" style="font-size:0.84rem;color:var(--muted);"></span>
-          </div>
-
-          <div class="progress-wrap" id="progressWrap">
-            <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
-            <div class="progress-text" id="progressText">Iniciando...</div>
+          <div class="dropzone" id="dz068">
+            <input type="file" id="file068" accept=".txt,.TXT" />
+            <span class="dropzone-label">📄 SSOLQ068 (Anagrafica / Descrições)</span>
+            <span class="dropzone-sub">Arraste o arquivo aqui ou clique para selecionar</span>
+            <div class="dropzone-file" id="status068"></div>
           </div>
         </div>
 
+        <!-- Card 2: Parâmetros -->
         <div class="card">
-          <h2>2. Data de Referência, Saídas e Envio ao Portal</h2>
-          <div class="params-grid">
+          <div class="card-title">2. Data de Referência e Saídas Desejadas</div>
+
+          <div class="form-row">
             <div class="field">
-              <label for="dataRef">Data de referência (define Semana S)</label>
+              <label for="dataRef">Data de referência (Semana S)</label>
               <input type="date" id="dataRef" />
             </div>
             <div class="field">
-              <label for="qtdSemanas">Janela da soma na Editada (S até S+N)</label>
+              <label for="qtdSemanas">Janela na Editada (S até S+N)</label>
               <input type="number" id="qtdSemanas" min="1" max="12" value="3" />
             </div>
           </div>
 
-          <div class="checks-row">
-            <label class="chk"><input type="checkbox" id="chkSemanal" checked /> Saída Semanal</label>
-            <label class="chk"><input type="checkbox" id="chkMensal" checked /> Saída Mensal</label>
-            <label class="chk"><input type="checkbox" id="chkEditada" checked /> Saída Editada (S até S+N)</label>
+          <div class="checks-grid">
+            <label class="check-item">
+              <input type="checkbox" id="chkEditada" checked />
+              Editada (S até S+N)
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkSemanal" checked />
+              Semanal (Settimane)
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkMensal" checked />
+              Mensal (Mese)
+            </label>
           </div>
 
-          <div class="checks-row">
-            <label class="chk"><input type="checkbox" id="chkSemSobreLinha" checked /> SEM sobre linha (excluir TIPOLOGIA = 5)</label>
-            <label class="chk"><input type="checkbox" id="chkApenasPP" checked /> Editada: apenas Produção Principal (FLAG = P)</label>
+          <div class="checks-grid">
+            <label class="check-item">
+              <input type="checkbox" id="chkSemSobreLinha" checked />
+              SEM sobre linha (excluir TIPOLOGIA = 5)
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkApenasPP" checked />
+              Editada: apenas Produção Principal (FLAG = P)
+            </label>
           </div>
 
-          <div class="checks-row">
-            <label class="chk"><input type="checkbox" id="chkEnviarAutoSP" checked /> Enviar automaticamente para a pasta do SharePoint ao gerar</label>
-          </div>
-
-          <details class="adv">
+          <details class="advanced">
             <summary>Opções avançadas (homologação Access)</summary>
-            <div style="margin-top:8px;">
-              <label class="chk">
-                <input type="checkbox" id="chkBugAccess" />
-                Replicar leitura decimal antiga do Access (desmarcado = leitura exata de 5 casas decimais)
-              </label>
-            </div>
+            <label class="check-item">
+              <input type="checkbox" id="chkBugAccess" />
+              Replicar leitura decimal antiga do Access
+            </label>
           </details>
+        </div>
+      </div>
+
+      <button id="btnProcessar" class="btn btn-primary" disabled>
+        🚀 Processar Arquivos e Gerar Planilhas
+      </button>
+
+      <div id="alertGerar" class="alert"></div>
+
+      <!-- RESULTADOS DO PROCESSAMENTO -->
+      <div id="secResultados" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Data de Referência</div>
+            <div class="kpi-value" id="kpiDataRef">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Registros PFAI Válidos</div>
+            <div class="kpi-value" id="kpiLinhas">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Part Numbers (DISEGNO)</div>
+            <div class="kpi-value" id="kpiPns">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" id="kpiJanelaLabel">Janela S até S+2</div>
+            <div class="kpi-value" id="kpiJanela">—</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 20px;">
+          <div class="card-title">⬇️ Baixar Planilhas Geradas e Enviar ao Portal</div>
+          <div class="downloads-bar" id="downloadsBar"></div>
+          <p style="font-size: 0.84rem; color: var(--muted);">
+            Após baixar os arquivos <strong>.xlsx</strong>, clique em <strong>📤 Upload Fabbisogno</strong> para anexá-los no aplicativo Power Apps e salvá-los na pasta oficial do SharePoint.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🔎 Prévia Interativa das Saídas</div>
+          <div class="sub-tabs" id="subTabsGerar"></div>
+
+          <div class="filter-bar">
+            <div class="field">
+              <label for="fBuscaGerar">Filtrar por DISEGNO ou DESCRIZIONE (separe vários por vírgula)</label>
+              <input type="text" id="fBuscaGerar" placeholder="Ex: 00009949220E, ETIQUETA, PARAFUSO" />
+            </div>
+            <div class="field">
+              <label for="fModGerar">MOD-PROG</label>
+              <select id="fModGerar">
+                <option value="">Todos</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fFlagGerar">FLAG-PP-PA</label>
+              <select id="fFlagGerar">
+                <option value="">Todos</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary" id="btnLimparGerar" type="button">Limpar</button>
+          </div>
+
+          <div class="table-meta">
+            <span id="metaGerar"></span>
+            <span>Prévia limitada às primeiras 1.000 linhas (o arquivo .xlsx contém 100% dos dados).</span>
+          </div>
+
+          <div class="table-wrap">
+            <table id="tblGerar">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="chart-box" id="chartBoxGerar">
+            <h3>Volume Total por Período (filtro atual)</h3>
+            <div class="chart-canvas-wrap">
+              <canvas id="chartGerar"></canvas>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- ÁREA UNIFICADA DE CONSULTA, DOWNLOAD E GRÁFICO (NOVO OU ANTIGO)       -->
-    <!-- ===================================================================== -->
-    <div id="resultsSection" class="hidden">
-      <div class="kpi-grid" id="kpiGrid">
-        <div class="kpi">
-          <div class="kpi-label">Arquivo / Origem Ativa</div>
-          <div class="kpi-val" id="kpiOrigem" style="font-size:1.02rem;">-</div>
+    <!-- =========================================================
+         ABA 2: CONSULTAR PLANILHA .XLSX DO PC
+         ========================================================= -->
+    <section id="tab-consultar" class="tab-panel">
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="card-title">📂 Abrir Planilha .xlsx para Análise Rápida</div>
+        <p style="font-size: 0.88rem; color: var(--muted); margin-bottom: 14px;">
+          Para visualizar arquivos antigos do SharePoint diretamente no Excel Online sem baixar, use o botão <strong>Upload Fabbisogno (Power Apps)</strong> no topo. Se quiser explorar filtros por múltiplos Part Numbers e gráficos em um arquivo <strong>.xlsx</strong> já salvo no PC, selecione-o abaixo:
+        </p>
+
+        <div class="dropzone" id="dzXlsx">
+          <input type="file" id="fileXlsx" accept=".xlsx,.xls" />
+          <span class="dropzone-label">📊 Selecionar planilha Fabbisogno (.xlsx)</span>
+          <span class="dropzone-sub">Arraste a planilha aqui ou clique para abrir na tela</span>
+          <div class="dropzone-file" id="statusXlsx"></div>
         </div>
-        <div class="kpi">
-          <div class="kpi-label">Data de Referência</div>
-          <div class="kpi-val" id="kpiData">-</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Linhas / Part Numbers</div>
-          <div class="kpi-val" id="kpiLinhas">-</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label" id="kpiJanelaLabel">Janela S até S+2</div>
-          <div class="kpi-val" id="kpiJanela">-</div>
-        </div>
+        <div id="alertConsultar" class="alert"></div>
       </div>
 
-      <div class="card">
-        <h2>
-          <span>Download &amp; Envio para a Pasta do SharePoint</span>
-          <span id="spUploadStatus" style="font-size:0.83rem;font-weight:600;color:var(--accent);"></span>
-        </h2>
-        <div class="actions-bar" style="margin-top:4px;" id="downloadButtons"></div>
-      </div>
-
-      <div class="card">
-        <h2>Consulta Interativa na Tela</h2>
-        <div class="tabs" id="tabsBar"></div>
-
-        <div class="filters-bar">
-          <div class="field">
-            <label for="filtroBusca">Filtrar por DISEGNO ou DESCRIZIONE (separe vários por vírgula)</label>
-            <input type="text" id="filtroBusca" placeholder="Ex: 00009949220E, ETIQUETA, PARAFUSO" />
+      <div id="secConsulta" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Arquivo</div>
+            <div class="kpi-value" id="kpiConsNome" style="font-size: 0.96rem;">—</div>
           </div>
-          <div class="field">
-            <label for="filtroMod">MOD-PROG</label>
-            <select id="filtroMod">
-              <option value="">Todos os modelos</option>
-            </select>
+          <div class="kpi-card">
+            <div class="kpi-label">Aba Carregada</div>
+            <div class="kpi-value" id="kpiConsAba" style="font-size: 1rem;">—</div>
           </div>
-          <div class="field">
-            <label for="filtroFlag">FLAG-PP-PA</label>
-            <select id="filtroFlag">
-              <option value="">Todos (P e A)</option>
-              <option value="P">P (Principal)</option>
-              <option value="A">A (Acessória)</option>
-            </select>
+          <div class="kpi-card">
+            <div class="kpi-label">Total de Linhas</div>
+            <div class="kpi-value" id="kpiConsLinhas">—</div>
           </div>
-          <button class="btn btn-outline" id="btnLimparFiltros">Limpar filtros</button>
-        </div>
-
-        <div class="table-wrap">
-          <table id="dataTable">
-            <thead id="tableHead"></thead>
-            <tbody id="tableBody"></tbody>
-          </table>
-        </div>
-
-        <div class="pagination">
-          <div id="pagInfo">0 registros</div>
-          <div class="pag-btns">
-            <button id="btnPrevPage">Anterior</button>
-            <span id="pagNum">Página 1 de 1</span>
-            <button id="btnNextPage">Próxima</button>
+          <div class="kpi-card">
+            <div class="kpi-label">Part Numbers (DISEGNO)</div>
+            <div class="kpi-value" id="kpiConsPns">—</div>
           </div>
         </div>
 
-        <div class="chart-box" id="chartBox">
-          <h3 id="chartTitle">Volume total por período (filtro atual)</h3>
-          <canvas id="chartCanvas"></canvas>
+        <div class="card">
+          <div class="card-title">🔎 Tabela e Filtros</div>
+          <div class="filter-bar">
+            <div class="field">
+              <label for="fBuscaCons">Filtrar por DISEGNO ou DESCRIZIONE (separe vários por vírgula)</label>
+              <input type="text" id="fBuscaCons" placeholder="Ex: 00009949220E, PARAFUSO" />
+            </div>
+            <div class="field">
+              <label for="fModCons">MOD-PROG</label>
+              <select id="fModCons">
+                <option value="">Todos</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fFlagCons">FLAG-PP-PA</label>
+              <select id="fFlagCons">
+                <option value="">Todos</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary" id="btnLimparCons" type="button">Limpar</button>
+          </div>
+
+          <div class="table-meta">
+            <span id="metaCons"></span>
+            <span>Prévia limitada às primeiras 1.000 linhas na tela.</span>
+          </div>
+
+          <div class="table-wrap">
+            <table id="tblCons">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="chart-box" id="chartBoxCons">
+            <h3>Volume Total por Período (filtro atual)</h3>
+            <div class="chart-canvas-wrap">
+              <canvas id="chartCons"></canvas>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- MODAL DE CONFIGURAÇÃO DA INTEGRAÇÃO SHAREPOINT / POWER AUTOMATE -->
-  <div id="configModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h3>Configurar Conexão com a Pasta do SharePoint</h3>
-      <p>
-        Cole abaixo a URL do fluxo HTTP do Power Automate (<code>API_Portal_Fabbisogno</code>).
-        Para que <strong>todos os usuários</strong> já entrem conectados automaticamente, cole essa mesma URL dentro do arquivo <code>index.html</code> na constante <code>PORTAL_CONFIG.POWER_AUTOMATE_URL</code> antes de subir no GitHub.
-      </p>
-      <div class="field" style="margin-bottom:12px;">
-        <label for="inpFlowUrl">URL do Fluxo HTTP do Power Automate</label>
-        <input type="url" id="inpFlowUrl" placeholder="https://prod-xx.brazilsouth.logic.azure.com:443/workflows/..." />
-      </div>
-      <div class="field" style="margin-bottom:16px;">
-        <label for="inpPastaUrl">Link da Pasta no SharePoint (botão de atalho no topo)</label>
-        <input type="url" id="inpPastaUrl" />
-      </div>
-      <div class="actions-bar" style="justify-content:flex-end;">
-        <button class="btn btn-outline" id="btnFecharModal">Cancelar</button>
-        <button class="btn btn-primary" id="btnSalvarConfig">Salvar e Testar Conexão</button>
-      </div>
-    </div>
-  </div>
+  </main>
 
   <script>
-    // =========================================================================
-    // CONFIGURAÇÃO FIXA DO PORTAL (PREENCHA 1 VEZ ANTES DE SUBIR NO GITHUB)
-    // =========================================================================
-    const PORTAL_CONFIG = {
-      POWER_AUTOMATE_URL: "",
-      PASTA_SHAREPOINT_URL: "https://shiftup.sharepoint.com/sites/PortalRTMBetim/Shared%20Documents/Portal%20Fabbisogno",
-      ENVIAR_AUTO_AO_GERAR: true
-    };
+    const POWERAPPS_URL = "https://apps.powerapps.com/play/e/default-d852d5cd-724c-4128-8812-ffa5db3f8507/a/bd50f006-79a0-4f01-98a8-b331029c641c?tenantId=d852d5cd-724c-4128-8812-ffa5db3f8507&hint=e0acc7ed-cf39-472d-9c64-bed87f0a3368&sourcetime=1796988114827";
 
-    const LS_KEY_FLOW = "fiasa_fabbisogno_flow_url";
-    const LS_KEY_PASTA = "fiasa_fabbisogno_pasta_url";
-
-    function obterFlowUrl() {
-      const saved = localStorage.getItem(LS_KEY_FLOW);
-      return (saved !== null && saved.trim() !== "") ? saved.trim() : PORTAL_CONFIG.POWER_AUTOMATE_URL.trim();
-    }
-
-    function obterPastaUrl() {
-      const saved = localStorage.getItem(LS_KEY_PASTA);
-      return (saved !== null && saved.trim() !== "") ? saved.trim() : PORTAL_CONFIG.PASTA_SHAREPOINT_URL.trim();
-    }
-
-    // =========================================================================
-    // ESTADO GLOBAL
-    // =========================================================================
     const state = {
-      file134: null,
-      file068: null,
-      datasets: {},
-      xlsxCache: {},
-      blobUrls: [],
-      activeTab: null,
-      filteredRows: [],
-      sortColIdx: -1,
-      sortAsc: true,
-      page: 1,
-      pageSize: 100,
-      meta: null,
-      historicoLista: []
+      buf134: null,
+      buf068: null,
+      name134: "",
+      name068: "",
+      resultado: null,
+      activeSubTab: null,
+      excelCache: {},
+      chartGerar: null,
+      consultaData: null,
+      chartCons: null
     };
 
-    const sleep = (ms = 10) => new Promise(r => setTimeout(r, ms));
+    // =========================================================================
+    // UTILITÁRIOS DE DATA, FORMATO E DECODIFICAÇÃO
+    // =========================================================================
+    const latin1Decoder = new TextDecoder("iso-8859-1");
 
-    function mostrarErro(msg) {
-      const box = document.getElementById("errorBox");
-      box.textContent = msg;
-      box.classList.remove("hidden");
+    function formatarInteiroBR(n) {
+      return Number(n || 0).toLocaleString("pt-BR");
     }
-    function limparErro() {
-      const box = document.getElementById("errorBox");
-      box.textContent = "";
-      box.classList.add("hidden");
-    }
-    function mostrarAviso(msg) {
-      const box = document.getElementById("globalNotice");
-      box.textContent = msg;
-      box.classList.remove("hidden");
-      setTimeout(() => box.classList.add("hidden"), 7000);
-    }
-    function limparBlobUrls() {
-      for (const u of state.blobUrls) {
-        try { URL.revokeObjectURL(u); } catch (e) {}
+
+    function formatarNumeroCelula(v) {
+      if (v === null || v === undefined || v === "") return "";
+      if (typeof v === "number") {
+        return Number.isInteger(v)
+          ? v.toLocaleString("pt-BR")
+          : v.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 4 });
       }
-      state.blobUrls = [];
-    }
-    function setProgress(pct, msg) {
-      const wrap = document.getElementById("progressWrap");
-      wrap.style.display = "block";
-      document.getElementById("progressFill").style.width = pct + "%";
-      document.getElementById("progressText").textContent = msg;
+      return String(v);
     }
 
-    // =========================================================================
-    // NAVEGAÇÃO PRINCIPAL & CONFIGURAÇÃO
-    // =========================================================================
-    function alternarPagina(pagina) {
-      const isHist = (pagina === "historico");
-      document.getElementById("secHistorico").classList.toggle("hidden", !isHist);
-      document.getElementById("secGerar").classList.toggle("hidden", isHist);
-      document.getElementById("navHistorico").classList.toggle("active", isHist);
-      document.getElementById("navGerar").classList.toggle("active", !isHist);
+    function hojeISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
     }
 
-    document.getElementById("navHistorico").addEventListener("click", () => alternarPagina("historico"));
-    document.getElementById("navGerar").addEventListener("click", () => alternarPagina("gerar"));
-
-    function atualizarStatusConexaoUI() {
-      const flowUrl = obterFlowUrl();
-      const pastaUrl = obterPastaUrl();
-      document.getElementById("btnAbrirPastaSP").href = pastaUrl || "#";
-
-      const badge = document.getElementById("badgeConn");
-      const warn = document.getElementById("histSemFlowWarn");
-      if (flowUrl) {
-        badge.textContent = "SharePoint: Conectado";
-        badge.classList.add("online");
-        warn.classList.add("hidden");
-      } else {
-        badge.textContent = "SharePoint: Modo Local";
-        badge.classList.remove("online");
-        warn.classList.remove("hidden");
-      }
+    function isoParaBR(iso) {
+      if (!iso || iso.length < 10) return "—";
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
     }
 
-    document.getElementById("btnConfigModal").addEventListener("click", () => {
-      document.getElementById("inpFlowUrl").value = obterFlowUrl();
-      document.getElementById("inpPastaUrl").value = obterPastaUrl();
-      document.getElementById("configModal").classList.remove("hidden");
-    });
-    document.getElementById("btnFecharModal").addEventListener("click", () => {
-      document.getElementById("configModal").classList.add("hidden");
-    });
-    document.getElementById("btnSalvarConfig").addEventListener("click", async () => {
-      const flowUrl = document.getElementById("inpFlowUrl").value.trim();
-      const pastaUrl = document.getElementById("inpPastaUrl").value.trim();
-      localStorage.setItem(LS_KEY_FLOW, flowUrl);
-      if (pastaUrl) localStorage.setItem(LS_KEY_PASTA, pastaUrl);
-      document.getElementById("configModal").classList.add("hidden");
-      atualizarStatusConexaoUI();
-      await carregarHistorico();
-    });
-
-    // =========================================================================
-    // CONVERSORES BASE64 SEGUROS PARA ARQUIVOS GRANDES (SEM STACK OVERFLOW)
-    // =========================================================================
-    function uint8ParaBase64(bytes) {
-      let binary = "";
-      const chunk = 0x8000;
-      for (let i = 0; i < bytes.length; i += chunk) {
-        const sub = bytes.subarray(i, Math.min(i + chunk, bytes.length));
-        binary += String.fromCharCode.apply(null, sub);
-      }
-      return btoa(binary);
-    }
-
-    function base64ParaUint8(b64) {
-      const clean = b64.includes(",") ? b64.split(",").pop() : b64;
-      const bin = atob(clean);
-      const out = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-      return out;
-    }
-
-    // =========================================================================
-    // CLIENTE HTTP POWER AUTOMATE (USA text/plain PARA EVITAR PREFLIGHT CORS)
-    // =========================================================================
-    async function chamarPowerAutomate(payload) {
-      const url = obterFlowUrl();
-      if (!url) throw new Error("URL do Power Automate não configurada.");
-      const resp = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=UTF-8" },
-        body: JSON.stringify(payload)
-      });
-      const txt = await resp.text();
-      if (!resp.ok) {
-        throw new Error("Power Automate retornou HTTP " + resp.status + ": " + txt.slice(0, 300));
-      }
-      try {
-        return JSON.parse(txt);
-      } catch (e) {
-        return { ok: true, raw: txt };
-      }
-    }
-
-    // =========================================================================
-    // HISTÓRICO LOCAL (INDEXEDDB) — FALLBACK AUTOMÁTICO NO NAVEGADOR
-    // =========================================================================
-    function abrirDbLocal() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open("FiasaFabbisognoDB", 1);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains("arquivos")) {
-            db.createObjectStore("arquivos", { keyPath: "nome" });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function salvarNoHistoricoLocal(nome, bytes) {
-      try {
-        const db = await abrirDbLocal();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction("arquivos", "readwrite");
-          tx.objectStore("arquivos").put({
-            nome: nome,
-            modificado: new Date().toISOString(),
-            tamanho: bytes.length,
-            bytes: bytes
-          });
-          tx.oncomplete = resolve;
-          tx.onerror = () => reject(tx.error);
-        });
-      } catch (e) {
-        console.warn("IndexedDB indisponível:", e);
-      }
-    }
-
-    async function listarHistoricoLocal() {
-      try {
-        const db = await abrirDbLocal();
-        return await new Promise((resolve, reject) => {
-          const tx = db.transaction("arquivos", "readonly");
-          const req = tx.objectStore("arquivos").getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => reject(req.error);
-        });
-      } catch (e) {
-        return [];
-      }
-    }
-
-    async function lerDoHistoricoLocal(nome) {
-      const db = await abrirDbLocal();
-      return await new Promise((resolve, reject) => {
-        const tx = db.transaction("arquivos", "readonly");
-        const req = tx.objectStore("arquivos").get(nome);
-        req.onsuccess = () => resolve(req.result ? req.result.bytes : null);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    // =========================================================================
-    // UPLOAD & AUTO-DETECÇÃO DOS .TXT BRUTOS
-    // =========================================================================
-    async function identificarEAtribuirArquivos(fileList, alvoPreferencial) {
-      limparErro();
-      const files = Array.from(fileList || []);
-      for (const f of files) {
-        const slice = await f.slice(0, 120).text();
-        if (slice.includes("SSOLQ134") || slice.startsWith("PFAI")) {
-          state.file134 = f;
-          document.getElementById("dz134").classList.add("loaded");
-          document.getElementById("name134").textContent = f.name + " (" + (f.size / 1048576).toFixed(1) + " MB)";
-          if (slice.startsWith("OP01") && slice.length >= 18) {
-            const ymd = slice.slice(10, 18);
-            if (/^\d{8}$/.test(ymd)) {
-              document.getElementById("dataRef").value = ymd.slice(0, 4) + "-" + ymd.slice(4, 6) + "-" + ymd.slice(6, 8);
-            }
-          }
-        } else if (slice.includes("SSOLQ068") || slice.startsWith("DIS1")) {
-          state.file068 = f;
-          document.getElementById("dz068").classList.add("loaded");
-          document.getElementById("name068").textContent = f.name + " (" + (f.size / 1048576).toFixed(1) + " MB)";
-        } else if (alvoPreferencial === "134") {
-          state.file134 = f;
-          document.getElementById("dz134").classList.add("loaded");
-          document.getElementById("name134").textContent = f.name;
-        } else {
-          state.file068 = f;
-          document.getElementById("dz068").classList.add("loaded");
-          document.getElementById("name068").textContent = f.name;
+    function extrairDataCabecalho134(buffer) {
+      const slice = new Uint8Array(buffer.slice(0, 100));
+      const texto = latin1Decoder.decode(slice);
+      const primeiraLinha = texto.split(/\r?\n/)[0] || "";
+      if (primeiraLinha.slice(0, 4) === "OP01") {
+        const raw = primeiraLinha.slice(10, 18);
+        if (/^\d{8}$/.test(raw)) {
+          return `${raw.slice(0, 4)}-${raw.slice(4, 6)}-${raw.slice(6, 8)}`;
         }
       }
-      document.getElementById("btnProcessar").disabled = !(state.file134 && state.file068);
+      return hojeISO();
     }
 
-    function bindDropzone(dzId, inputId, alvo) {
-      const dz = document.getElementById(dzId);
-      const inp = document.getElementById(inputId);
-      dz.addEventListener("click", () => inp.click());
-      inp.addEventListener("change", (e) => identificarEAtribuirArquivos(e.target.files, alvo));
-      dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
-      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
-      dz.addEventListener("drop", (e) => {
-        e.preventDefault();
-        dz.classList.remove("dragover");
-        identificarEAtribuirArquivos(e.dataTransfer.files, alvo);
-      });
-    }
-    bindDropzone("dz134", "file134", "134");
-    bindDropzone("dz068", "file068", "068");
-
-    document.getElementById("dataRef").valueAsDate = new Date();
-    document.getElementById("chkEnviarAutoSP").checked = PORTAL_CONFIG.ENVIAR_AUTO_AO_GERAR;
-
-    // =========================================================================
-    // CÁLCULO DE SEMANA ACCESS E PARSERS COBOL
-    // =========================================================================
-    const weekCache = new Map();
-    function calcularSemanaAccess(ymd) {
-      let res = weekCache.get(ymd);
-      if (res !== undefined) return res;
-      const year = (ymd.charCodeAt(0) - 48) * 1000 +
-                   (ymd.charCodeAt(1) - 48) * 100 +
-                   (ymd.charCodeAt(2) - 48) * 10 +
-                   (ymd.charCodeAt(3) - 48);
-      const month = (ymd.charCodeAt(4) - 48) * 10 + (ymd.charCodeAt(5) - 48) - 1;
-      const day = (ymd.charCodeAt(6) - 48) * 10 + (ymd.charCodeAt(7) - 48);
-      const dt = Date.UTC(year, month, day);
-      const jan1 = Date.UTC(year, 0, 1);
+    function calcularSemanaAccess(yyyyMMdd) {
+      const y = parseInt(yyyyMMdd.slice(0, 4), 10);
+      const m = parseInt(yyyyMMdd.slice(4, 6), 10) - 1;
+      const d = parseInt(yyyyMMdd.slice(6, 8), 10);
+      const dt = new Date(Date.UTC(y, m, d));
+      const jan1 = new Date(Date.UTC(y, 0, 1));
       const dayOfYear = Math.floor((dt - jan1) / 86400000) + 1;
-      const jan1Sun0 = new Date(jan1).getUTCDay();
-      const week = Math.floor((dayOfYear - 1 + jan1Sun0) / 7) + 1;
-      res = year + "-" + (week < 10 ? "0" + week : String(week));
-      weekCache.set(ymd, res);
-      return res;
+      const jan1Sun0 = jan1.getUTCDay(); // 0=Dom .. 6=Sab
+      const semana = Math.floor(((dayOfYear - 1) + jan1Sun0) / 7) + 1;
+      return `${y}-${String(semana).padStart(2, "0")}`;
     }
 
-    async function lerTextoLatin1(file) {
-      const buf = await file.arrayBuffer();
-      return new TextDecoder("iso-8859-1").decode(buf);
+    function showAlert(elId, type, msg) {
+      const el = document.getElementById(elId);
+      el.className = `alert show alert-${type}`;
+      el.innerHTML = msg;
     }
 
-    function parseSSOLQ068(texto068) {
+    function hideAlert(elId) {
+      const el = document.getElementById(elId);
+      el.className = "alert";
+      el.innerHTML = "";
+    }
+
+    // =========================================================================
+    // ENGINE DE PROCESSAMENTO FABBISOGNO (ESPELHO FIEL DO PYTHON)
+    // =========================================================================
+    function carregarSSOLQ068(buffer) {
+      const texto = latin1Decoder.decode(buffer);
+      const linhas = texto.split(/\r?\n/);
       const mapa = new Map();
-      const linhas = texto068.split(/\r?\n/);
       for (let i = 0; i < linhas.length; i++) {
-        const l = linhas[i];
-        if (l.startsWith("DIS1") && l.length >= 23) {
-          mapa.set(l.slice(4, 16).trim(), l.slice(22, 62).trim());
+        const line = linhas[i];
+        if (line.length >= 22 && line.startsWith("DIS1")) {
+          const disegno = line.slice(4, 16).trim();
+          const descrizione = line.slice(22, 62).trim();
+          mapa.set(disegno, descrizione);
         }
       }
       return mapa;
     }
 
-    // =========================================================================
-    // MOTOR ZIP (ESCRITA + LEITURA) E MOTOR .XLSX (ESCRITA + LEITURA)
-    // =========================================================================
-    const CRC_TABLE = (() => {
-      const tbl = new Uint32Array(256);
-      for (let i = 0; i < 256; i++) {
-        let c = i;
-        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-        tbl[i] = c;
-      }
-      return tbl;
-    })();
+    function processarFabbisogno(buffer134, buffer068, opts) {
+      const mapaDesc = carregarSSOLQ068(buffer068);
+      const texto134 = latin1Decoder.decode(buffer134);
+      const linhas = texto134.split(/\r?\n/);
 
-    function crc32(bytes) {
-      let crc = 0xFFFFFFFF;
-      for (let i = 0; i < bytes.length; i++) {
-        crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
-      }
-      return (crc ^ 0xFFFFFFFF) >>> 0;
-    }
+      const semanaCache = new Map();
+      const mapSemanal = new Map();
+      const mapMensal = new Map();
+      const setSemanas = new Set();
+      const setMeses = new Set();
+      const setPns = new Set();
 
-    async function deflateRaw(bytes) {
-      if (typeof CompressionStream === "undefined") return { data: bytes, method: 0 };
-      try {
-        const cs = new CompressionStream("deflate-raw");
-        const writer = cs.writable.getWriter();
-        writer.write(bytes);
-        writer.close();
-        const ab = await new Response(cs.readable).arrayBuffer();
-        return { data: new Uint8Array(ab), method: 8 };
-      } catch (e) {
-        return { data: bytes, method: 0 };
-      }
-    }
+      const precisaSemanal = opts.saidas.includes("semanal") || opts.saidas.includes("editada");
+      const precisaMensal = opts.saidas.includes("mensal");
 
-    async function inflateRaw(bytes) {
-      if (typeof DecompressionStream === "undefined") {
-        throw new Error("Seu navegador não suporta DecompressionStream para ler arquivos .xlsx compactados.");
-      }
-      const ds = new DecompressionStream("deflate-raw");
-      const writer = ds.writable.getWriter();
-      writer.write(bytes);
-      writer.close();
-      const ab = await new Response(ds.readable).arrayBuffer();
-      return new Uint8Array(ab);
-    }
+      let linhasValidas = 0;
 
-    async function criarZipAsync(arquivos, comprimir) {
-      const enc = new TextEncoder();
-      const now = new Date();
-      const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
-      const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+      for (let i = 0; i < linhas.length; i++) {
+        const line = linhas[i];
+        if (line.length < 59 || !line.startsWith("PFAI")) continue;
+        if (opts.excluirSobreLinha && line[59] === "5") continue;
 
-      const localChunks = [];
-      const centralChunks = [];
-      let offset = 0;
+        const disegno = line.slice(7, 19);
+        const flag = line.slice(19, 20);
+        const dataDa = line.slice(20, 28);
+        const mod = line.slice(55, 59).trim();
+        const qtaStr = line.slice(36, 50);
+        const sinal = line[50] === "-" ? -1 : 1;
 
-      for (const arq of arquivos) {
-        const nameBytes = enc.encode(arq.name);
-        const raw = arq.data;
-        const c = crc32(raw);
-
-        let payload = raw;
-        let method = 0;
-        if (comprimir && raw.length > 128) {
-          const comp = await deflateRaw(raw);
-          payload = comp.data;
-          method = comp.method;
+        let val;
+        if (opts.replicarBugAccess) {
+          const ip = parseInt(qtaStr.slice(0, 9), 10) || 0;
+          const dp = parseInt(qtaStr.slice(9, 14), 10) || 0;
+          val = dp === 0 ? ip : parseFloat(`${ip}.${dp}`);
+        } else {
+          val = (parseInt(qtaStr, 10) || 0) / 100000;
         }
+        val = sinal * val;
 
-        const lh = new Uint8Array(30 + nameBytes.length);
-        const ldv = new DataView(lh.buffer);
-        ldv.setUint32(0, 0x04034b50, true);
-        ldv.setUint16(4, 20, true);
-        ldv.setUint16(6, 0x0800, true);
-        ldv.setUint16(8, method, true);
-        ldv.setUint16(10, dosTime, true);
-        ldv.setUint16(12, dosDate, true);
-        ldv.setUint32(14, c, true);
-        ldv.setUint32(18, payload.length, true);
-        ldv.setUint32(22, raw.length, true);
-        ldv.setUint16(26, nameBytes.length, true);
-        ldv.setUint16(28, 0, true);
-        lh.set(nameBytes, 30);
+        linhasValidas++;
+        setPns.add(disegno);
 
-        localChunks.push(lh, payload);
+        const chaveLinha = `${disegno}\u0001${flag}\u0001${mod}`;
 
-        const ch = new Uint8Array(46 + nameBytes.length);
-        const cdv = new DataView(ch.buffer);
-        cdv.setUint32(0, 0x02014b50, true);
-        cdv.setUint16(4, 20, true);
-        cdv.setUint16(6, 20, true);
-        cdv.setUint16(8, 0x0800, true);
-        cdv.setUint16(10, method, true);
-        cdv.setUint16(12, dosTime, true);
-        cdv.setUint16(14, dosDate, true);
-        cdv.setUint32(16, c, true);
-        cdv.setUint32(20, payload.length, true);
-        cdv.setUint32(24, raw.length, true);
-        cdv.setUint16(28, nameBytes.length, true);
-        cdv.setUint16(30, 0, true);
-        cdv.setUint16(32, 0, true);
-        cdv.setUint16(34, 0, true);
-        cdv.setUint16(36, 0, true);
-        cdv.setUint32(38, 0, true);
-        cdv.setUint32(42, offset, true);
-        ch.set(nameBytes, 46);
-
-        centralChunks.push(ch);
-        offset += lh.length + payload.length;
-      }
-
-      const centralSize = centralChunks.reduce((acc, u) => acc + u.length, 0);
-      const eocd = new Uint8Array(22);
-      const edv = new DataView(eocd.buffer);
-      edv.setUint32(0, 0x06054b50, true);
-      edv.setUint16(4, 0, true);
-      edv.setUint16(6, 0, true);
-      edv.setUint16(8, arquivos.length, true);
-      edv.setUint16(10, arquivos.length, true);
-      edv.setUint32(12, centralSize, true);
-      edv.setUint32(16, offset, true);
-      edv.setUint16(20, 0, true);
-
-      const out = new Uint8Array(offset + centralSize + 22);
-      let pos = 0;
-      for (const chunk of localChunks) { out.set(chunk, pos); pos += chunk.length; }
-      for (const chunk of centralChunks) { out.set(chunk, pos); pos += chunk.length; }
-      out.set(eocd, pos);
-      return out;
-    }
-
-    async function lerZipParaMapa(zipBytes) {
-      const dv = new DataView(zipBytes.buffer, zipBytes.byteOffset, zipBytes.byteLength);
-      let eocdPos = -1;
-      const minPos = Math.max(0, zipBytes.length - 65557);
-      for (let i = zipBytes.length - 22; i >= minPos; i--) {
-        if (dv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
-      }
-      if (eocdPos < 0) throw new Error("Arquivo inválido: não é um .xlsx (ZIP) válido.");
-
-      const totalEntries = dv.getUint16(eocdPos + 10, true);
-      const cdOffset = dv.getUint32(eocdPos + 16, true);
-      const dec = new TextDecoder("utf-8");
-      const mapa = new Map();
-
-      let ptr = cdOffset;
-      for (let e = 0; e < totalEntries; e++) {
-        if (dv.getUint32(ptr, true) !== 0x02014b50) break;
-        const method = dv.getUint16(ptr + 10, true);
-        const compSize = dv.getUint32(ptr + 20, true);
-        const nameLen = dv.getUint16(ptr + 28, true);
-        const extraLen = dv.getUint16(ptr + 30, true);
-        const commentLen = dv.getUint16(ptr + 32, true);
-        const localOffset = dv.getUint32(ptr + 42, true);
-        const name = dec.decode(zipBytes.subarray(ptr + 46, ptr + 46 + nameLen));
-        ptr += 46 + nameLen + extraLen + commentLen;
-
-        if (name.endsWith(".xml") || name.endsWith(".rels")) {
-          const lNameLen = dv.getUint16(localOffset + 26, true);
-          const lExtraLen = dv.getUint16(localOffset + 28, true);
-          const dataStart = localOffset + 30 + lNameLen + lExtraLen;
-          const compSlice = zipBytes.subarray(dataStart, dataStart + compSize);
-          const rawBytes = (method === 8) ? await inflateRaw(compSlice) : compSlice;
-          mapa.set(name, dec.decode(rawBytes));
-        }
-      }
-      return mapa;
-    }
-
-    function colLettersToIndex(letters) {
-      let idx = 0;
-      for (let i = 0; i < letters.length; i++) {
-        idx = idx * 26 + (letters.charCodeAt(i) - 64);
-      }
-      return idx - 1;
-    }
-
-    async function lerXlsxParaDataset(xlsxBytes, fileName) {
-      const arquivos = await lerZipParaMapa(xlsxBytes);
-      const parser = new DOMParser();
-
-      // Lê sharedStrings se existir (para arquivos salvos pelo Excel ou Access)
-      const sharedStrings = [];
-      const ssXml = arquivos.get("xl/sharedStrings.xml");
-      if (ssXml) {
-        const docSS = parser.parseFromString(ssXml, "application/xml");
-        const sis = docSS.getElementsByTagName("si");
-        for (let i = 0; i < sis.length; i++) {
-          const ts = sis[i].getElementsByTagName("t");
-          let txt = "";
-          for (let j = 0; j < ts.length; j++) txt += ts[j].textContent || "";
-          sharedStrings.push(txt);
-        }
-      }
-
-      // Encontra primeira planilha
-      let sheetXml = arquivos.get("xl/worksheets/sheet1.xml");
-      if (!sheetXml) {
-        for (const [k, v] of arquivos.entries()) {
-          if (k.startsWith("xl/worksheets/sheet") && k.endsWith(".xml")) {
-            sheetXml = v;
-            break;
+        if (precisaSemanal) {
+          let anoSem = semanaCache.get(dataDa);
+          if (!anoSem) {
+            anoSem = calcularSemanaAccess(dataDa);
+            semanaCache.set(dataDa, anoSem);
           }
-        }
-      }
-      if (!sheetXml) throw new Error("Nenhuma planilha encontrada dentro do arquivo .xlsx.");
-
-      const docSheet = parser.parseFromString(sheetXml, "application/xml");
-      const rowEls = docSheet.getElementsByTagName("row");
-      const rawMatrix = [];
-      let maxCol = 0;
-
-      for (let r = 0; r < rowEls.length; r++) {
-        const cEls = rowEls[r].getElementsByTagName("c");
-        const rowArr = [];
-        for (let c = 0; c < cEls.length; c++) {
-          const cell = cEls[c];
-          const ref = cell.getAttribute("r") || "";
-          const matchLetters = ref.match(/^[A-Z]+/);
-          const colIdx = matchLetters ? colLettersToIndex(matchLetters[0]) : c;
-          if (colIdx > maxCol) maxCol = colIdx;
-
-          const t = cell.getAttribute("t");
-          let val = null;
-          if (t === "inlineStr") {
-            const tNodes = cell.getElementsByTagName("t");
-            let s = "";
-            for (let k = 0; k < tNodes.length; k++) s += tNodes[k].textContent || "";
-            val = s;
-          } else if (t === "s") {
-            const vEl = cell.getElementsByTagName("v")[0];
-            if (vEl) val = sharedStrings[parseInt(vEl.textContent, 10)] ?? "";
-          } else if (t === "str" || t === "b") {
-            const vEl = cell.getElementsByTagName("v")[0];
-            val = vEl ? vEl.textContent : "";
-          } else {
-            const vEl = cell.getElementsByTagName("v")[0];
-            if (vEl && vEl.textContent !== "") {
-              const num = Number(vEl.textContent);
-              val = Number.isNaN(num) ? vEl.textContent : num;
-            }
+          setSemanas.add(anoSem);
+          let rec = mapSemanal.get(chaveLinha);
+          if (!rec) {
+            rec = { disegno, flag, mod, periodos: Object.create(null) };
+            mapSemanal.set(chaveLinha, rec);
           }
-          rowArr[colIdx] = val;
+          rec.periodos[anoSem] = (rec.periodos[anoSem] || 0) + val;
         }
-        rawMatrix.push(rowArr);
-      }
 
-      if (rawMatrix.length === 0) throw new Error("Planilha vazia.");
-
-      const numCols = maxCol + 1;
-      const cols = [];
-      for (let c = 0; c < numCols; c++) {
-        cols.push(rawMatrix[0][c] !== undefined && rawMatrix[0][c] !== null ? String(rawMatrix[0][c]) : ("Col_" + (c + 1)));
-      }
-
-      const rows = [];
-      for (let r = 1; r < rawMatrix.length; r++) {
-        const src = rawMatrix[r];
-        const row = new Array(numCols);
-        for (let c = 0; c < numCols; c++) {
-          const v = src[c];
-          row[c] = (v === undefined) ? null : v;
-        }
-        rows.push(row);
-      }
-
-      return {
-        cols: cols,
-        rows: rows,
-        sheetName: "Consulta",
-        fileName: fileName,
-        label: "Baixar " + fileName + " (" + rows.length.toLocaleString("pt-BR") + " linhas)"
-      };
-    }
-
-    function colIndexToLetter(idx) {
-      let s = "";
-      let n = idx + 1;
-      while (n > 0) {
-        const rem = (n - 1) % 26;
-        s = String.fromCharCode(65 + rem) + s;
-        n = Math.floor((n - 1) / 26);
-      }
-      return s;
-    }
-
-    function escXml(val) {
-      return String(val)
-        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
-        .replace(/&/g, "&amp;")
-        .replace(/\x3c/g, "&lt;")
-        .replace(/\x3e/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&apos;");
-    }
-
-    async function gerarXlsxBytesAsync(dataset) {
-      const cols = dataset.cols;
-      const rows = dataset.rows;
-      const sheetName = dataset.sheetName;
-      const enc = new TextEncoder();
-      const numCols = cols.length;
-      const colLetters = cols.map((_, idx) => colIndexToLetter(idx));
-      const lastColLetter = colLetters[numCols - 1];
-      const totalRows = rows.length + 1;
-
-      const xmlParts = [];
-      xmlParts.push(
-        '\x3c?xml version="1.0" encoding="UTF-8" standalone="yes"?\x3e' +
-        '\x3cworksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"\x3e' +
-        '\x3csheetViews\x3e\x3csheetView tabSelected="1" workbookViewId="0"\x3e' +
-        '\x3cpane xSplit="4" ySplit="1" topLeftCell="E2" activePane="bottomRight" state="frozen"/\x3e' +
-        '\x3c/sheetView\x3e\x3c/sheetViews\x3e' +
-        '\x3ccols\x3e' +
-        '\x3ccol min="1" max="1" width="16" customWidth="1"/\x3e' +
-        '\x3ccol min="2" max="2" width="42" customWidth="1"/\x3e' +
-        '\x3ccol min="3" max="4" width="12" customWidth="1"/\x3e' +
-        '\x3c/cols\x3e\x3csheetData\x3e'
-      );
-
-      let hdrRow = '\x3crow r="1"\x3e';
-      for (let c = 0; c < numCols; c++) {
-        hdrRow += '\x3cc r="' + colLetters[c] + '1" s="1" t="inlineStr"\x3e\x3cis\x3e\x3ct\x3e' + escXml(cols[c]) + '\x3c/t\x3e\x3c/is\x3e\x3c/c\x3e';
-      }
-      hdrRow += '\x3c/row\x3e';
-      xmlParts.push(hdrRow);
-
-      let chunk = "";
-      for (let r = 0; r < rows.length; r++) {
-        const rowNum = r + 2;
-        const row = rows[r];
-        let rXml = '\x3crow r="' + rowNum + '"\x3e';
-        for (let c = 0; c < numCols; c++) {
-          const val = row[c];
-          if (val === null || val === undefined || val === "") continue;
-          if (typeof val === "number") {
-            rXml += '\x3cc r="' + colLetters[c] + rowNum + '"\x3e\x3cv\x3e' + val + '\x3c/v\x3e\x3c/c\x3e';
-          } else {
-            rXml += '\x3cc r="' + colLetters[c] + rowNum + '" t="inlineStr"\x3e\x3cis\x3e\x3ct\x3e' + escXml(val) + '\x3c/t\x3e\x3c/is\x3e\x3c/c\x3e';
+        if (precisaMensal) {
+          const anoMes = `${dataDa.slice(0, 4)}-${dataDa.slice(4, 6)}`;
+          setMeses.add(anoMes);
+          let rec = mapMensal.get(chaveLinha);
+          if (!rec) {
+            rec = { disegno, flag, mod, periodos: Object.create(null) };
+            mapMensal.set(chaveLinha, rec);
           }
-        }
-        rXml += '\x3c/row\x3e';
-        chunk += rXml;
-        if ((r & 511) === 511) {
-          xmlParts.push(chunk);
-          chunk = "";
+          rec.periodos[anoMes] = (rec.periodos[anoMes] || 0) + val;
         }
       }
-      if (chunk) xmlParts.push(chunk);
 
-      xmlParts.push('\x3c/sheetData\x3e\x3cautoFilter ref="A1:' + lastColLetter + totalRows + '"/\x3e\x3c/worksheet\x3e');
-      const sheetXmlBytes = enc.encode(xmlParts.join(""));
+      function montarPivot(mapaAgregado, setPeriodos) {
+        const colsPeriodos = Array.from(setPeriodos).sort();
+        const headers = ["DISEGNO", "DESCRIZIONE", "FLAG-PP-PA", "MOD-PROG", ...colsPeriodos];
 
-      const contentTypes = enc.encode(
-        '\x3c?xml version="1.0" encoding="UTF-8" standalone="yes"?\x3e' +
-        '\x3cTypes xmlns="http://schemas.openxmlformats.org/package/2006/content-types"\x3e' +
-        '\x3cDefault Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/\x3e' +
-        '\x3cDefault Extension="xml" ContentType="application/xml"/\x3e' +
-        '\x3cOverride PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/\x3e' +
-        '\x3cOverride PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/\x3e' +
-        '\x3cOverride PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/\x3e' +
-        '\x3c/Types\x3e'
-      );
-
-      const rels = enc.encode(
-        '\x3c?xml version="1.0" encoding="UTF-8" standalone="yes"?\x3e' +
-        '\x3cRelationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"\x3e' +
-        '\x3cRelationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/\x3e' +
-        '\x3c/Relationships\x3e'
-      );
-
-      const wbRels = enc.encode(
-        '\x3c?xml version="1.0" encoding="UTF-8" standalone="yes"?\x3e' +
-        '\x3cRelationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"\x3e' +
-        '\x3cRelationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/\x3e' +
-        '\x3cRelationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/\x3e' +
-        '\x3c/Relationships\x3e'
-      );
-
-      const workbook = enc.encode(
-        '\x3c?xml version="1.0" encoding="UTF-8" standalone="yes"?\x3e' +
-        '\x3cworkbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"\x3e' +
-        '\x3csheets\x3e\x3csheet name="' + escXml(sheetName.slice(0, 31)) + '" sheetId="1" r:id="rId1"/\x3e\x3c/sheets\x3e' +
-        '\x3c/workbook\x3e'
-      );
-
-      const styles = enc.encode(
-        '\x3c?xml version="1.0" encoding="UTF-8" standalone="yes"?\x3e' +
-        '\x3cstyleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"\x3e' +
-        '\x3cfonts count="2"\x3e' +
-        '\x3cfont\x3e\x3csz val="11"/\x3e\x3cname val="Calibri"/\x3e\x3c/font\x3e' +
-        '\x3cfont\x3e\x3cb/\x3e\x3csz val="11"/\x3e\x3ccolor rgb="FFFFFFFF"/\x3e\x3cname val="Calibri"/\x3e\x3c/font\x3e' +
-        '\x3c/fonts\x3e' +
-        '\x3cfills count="3"\x3e' +
-        '\x3cfill\x3e\x3cpatternFill patternType="none"/\x3e\x3c/fill\x3e' +
-        '\x3cfill\x3e\x3cpatternFill patternType="gray125"/\x3e\x3c/fill\x3e' +
-        '\x3cfill\x3e\x3cpatternFill patternType="solid"\x3e\x3cfgColor rgb="FF1F4E78"/\x3e\x3cbgColor indexed="64"/\x3e\x3c/patternFill\x3e\x3c/fill\x3e' +
-        '\x3c/fills\x3e' +
-        '\x3cborders count="2"\x3e' +
-        '\x3cborder\x3e\x3cleft/\x3e\x3cright/\x3e\x3ctop/\x3e\x3cbottom/\x3e\x3cdiagonal/\x3e\x3c/border\x3e' +
-        '\x3cborder\x3e\x3cleft style="thin"\x3e\x3ccolor rgb="FFD9E1F2"/\x3e\x3c/left\x3e\x3cright style="thin"\x3e\x3ccolor rgb="FFD9E1F2"/\x3e\x3c/right\x3e\x3ctop style="thin"\x3e\x3ccolor rgb="FFD9E1F2"/\x3e\x3c/top\x3e\x3cbottom style="thin"\x3e\x3ccolor rgb="FFD9E1F2"/\x3e\x3c/bottom\x3e\x3cdiagonal/\x3e\x3c/border\x3e' +
-        '\x3c/borders\x3e' +
-        '\x3ccellStyleXfs count="1"\x3e\x3cxf numFmtId="0" fontId="0" fillId="0" borderId="0"/\x3e\x3c/cellStyleXfs\x3e' +
-        '\x3ccellXfs count="2"\x3e' +
-        '\x3cxf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/\x3e' +
-        '\x3cxf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"\x3e\x3calignment horizontal="center" vertical="center"/\x3e\x3c/xf\x3e' +
-        '\x3c/cellXfs\x3e' +
-        '\x3ccellStyles count="1"\x3e\x3ccellStyle name="Normal" xfId="0" builtinId="0"/\x3e\x3c/cellStyles\x3e' +
-        '\x3c/styleSheet\x3e'
-      );
-
-      return await criarZipAsync([
-        { name: "[Content_Types].xml", data: contentTypes },
-        { name: "_rels/.rels", data: rels },
-        { name: "xl/_rels/workbook.xml.rels", data: wbRels },
-        { name: "xl/workbook.xml", data: workbook },
-        { name: "xl/styles.xml", data: styles },
-        { name: "xl/worksheets/sheet1.xml", data: sheetXmlBytes }
-      ], true);
-    }
-
-    // =========================================================================
-    // ENVIO PARA A PASTA DO SHAREPOINT (VIA POWER AUTOMATE)
-    // =========================================================================
-    async function enviarArquivosParaSharePoint(chaves) {
-      const flowUrl = obterFlowUrl();
-      if (!flowUrl) {
-        mostrarErro("Para enviar para a pasta do SharePoint, configure a URL do Power Automate em 'Configurar Integração'.");
-        return false;
-      }
-      const statusEl = document.getElementById("spUploadStatus");
-      let enviados = 0;
-
-      for (const chave of chaves) {
-        const ds = state.datasets[chave];
-        const bytes = state.xlsxCache[chave];
-        if (!ds || !bytes) continue;
-        statusEl.textContent = "Enviando para SharePoint (" + (enviados + 1) + "/" + chaves.length + "): " + ds.fileName;
-        const b64 = uint8ParaBase64(bytes);
-        await chamarPowerAutomate({
-          acao: "salvar",
-          nomeArquivo: ds.fileName,
-          conteudoBase64: b64
-        });
-        enviados++;
-      }
-
-      statusEl.textContent = "Enviado para a pasta do SharePoint (" + enviados + " arquivo(s))!";
-      mostrarAviso(enviados + " planilha(s) enviada(s) com sucesso para a pasta do Portal no SharePoint.");
-      await carregarHistorico();
-      return true;
-    }
-
-    // =========================================================================
-    // PROCESSAMENTO PRINCIPAL (GERAR NOVO)
-    // =========================================================================
-    async function processarTudo() {
-      limparErro();
-      const t0 = performance.now();
-      const btn = document.getElementById("btnProcessar");
-      btn.disabled = true;
-      state.xlsxCache = {};
-      limparBlobUrls();
-
-      try {
-        const gerarSem = document.getElementById("chkSemanal").checked;
-        const gerarMes = document.getElementById("chkMensal").checked;
-        const gerarEdt = document.getElementById("chkEditada").checked;
-
-        if (!gerarSem && !gerarMes && !gerarEdt) {
-          alert("Selecione pelo menos uma saída desejada.");
-          btn.disabled = false;
-          return;
-        }
-
-        const excluirSobreLinha = document.getElementById("chkSemSobreLinha").checked;
-        const apenasPP = document.getElementById("chkApenasPP").checked;
-        const bugAccess = document.getElementById("chkBugAccess").checked;
-        const qtdSemanasSoma = Math.max(1, parseInt(document.getElementById("qtdSemanas").value || "3", 10));
-        const dataRefIso = document.getElementById("dataRef").value;
-
-        setProgress(10, "Lendo arquivo mestre SSOLQ068...");
-        await sleep(15);
-        const texto068 = await lerTextoLatin1(state.file068);
-        const mapaDesc = parseSSOLQ068(texto068);
-
-        setProgress(22, "Lendo arquivo bruto SSOLQ134...");
-        await sleep(15);
-        const texto134 = await lerTextoLatin1(state.file134);
-        const linhas = texto134.split(/\r?\n/);
-
-        let ymdRef = dataRefIso ? dataRefIso.replace(/-/g, "") : "";
-        if (!ymdRef && linhas[0] && linhas[0].startsWith("OP01")) ymdRef = linhas[0].slice(10, 18);
-        if (!/^\d{8}$/.test(ymdRef)) {
-          const hoje = new Date();
-          ymdRef = String(hoje.getFullYear()) +
-                   String(hoje.getMonth() + 1).padStart(2, "0") +
-                   String(hoje.getDate()).padStart(2, "0");
-        }
-
-        setProgress(35, "Processando " + linhas.length.toLocaleString("pt-BR") + " linhas...");
-        await sleep(15);
-
-        const precisaSem = gerarSem || gerarEdt;
-        const precisaMes = gerarMes;
-        const semanasSet = new Set();
-        const mesesSet = new Set();
-        const pnsUnicos = new Set();
-        const grupos = new Map();
-        let linhasValidas = 0;
-
-        for (let i = 0; i < linhas.length; i++) {
-          const l = linhas[i];
-          if (l.length < 60 || !l.startsWith("PFAI")) continue;
-          if (excluirSobreLinha && l[59] === "5") continue;
-
-          linhasValidas++;
-          const disegno = l.slice(7, 19);
-          const flag = l[19];
-          const dataDa = l.slice(20, 28);
-          const mod = l.slice(55, 59).trim();
-          const sinal = l[50] === "-" ? -1 : 1;
-
-          let qtaScaled;
-          if (bugAccess) {
-            const ip = parseInt(l.slice(36, 45), 10);
-            const dp = parseInt(l.slice(45, 50), 10);
-            const valBug = dp === 0 ? ip : parseFloat(ip + "." + dp);
-            qtaScaled = Math.round(sinal * valBug * 100000);
-          } else {
-            qtaScaled = sinal * parseInt(l.slice(36, 50), 10);
-          }
-
-          pnsUnicos.add(disegno);
-          const key = disegno + "\t" + flag + "\t" + mod;
-          let reg = grupos.get(key);
-          if (!reg) {
-            reg = { disegno: disegno, flag: flag, mod: mod, sem: precisaSem ? new Map() : null, mes: precisaMes ? new Map() : null };
-            grupos.set(key, reg);
-          }
-
-          if (precisaSem) {
-            const sem = calcularSemanaAccess(dataDa);
-            semanasSet.add(sem);
-            reg.sem.set(sem, (reg.sem.get(sem) || 0) + qtaScaled);
-          }
-          if (precisaMes) {
-            const mes = dataDa.slice(0, 4) + "-" + dataDa.slice(4, 6);
-            mesesSet.add(mes);
-            reg.mes.set(mes, (reg.mes.get(mes) || 0) + qtaScaled);
-          }
-        }
-
-        setProgress(55, "Montando matrizes Semanal, Mensal e Editada...");
-        await sleep(15);
-
-        const semanasOrd = Array.from(semanasSet).sort();
-        const mesesOrd = Array.from(mesesSet).sort();
-        const regsOrdenados = Array.from(grupos.values()).sort((a, b) => {
+        const registros = Array.from(mapaAgregado.values());
+        registros.sort((a, b) => {
           if (a.disegno !== b.disegno) return a.disegno < b.disegno ? -1 : 1;
           if (a.flag !== b.flag) return a.flag < b.flag ? -1 : 1;
           if (a.mod !== b.mod) return a.mod < b.mod ? -1 : 1;
           return 0;
         });
 
-        const tagLinha = excluirSobreLinha ? "SEM sobre linha" : "COM sobre linha";
-        state.datasets = {};
-
-        if (gerarSem) {
-          const cols = ["DISEGNO", "DESCRIZIONE", "FLAG-PP-PA", "MOD-PROG"].concat(semanasOrd);
-          const rows = regsOrdenados.map(r => {
-            const row = new Array(cols.length);
-            row[0] = r.disegno; row[1] = mapaDesc.get(r.disegno) || ""; row[2] = r.flag; row[3] = r.mod;
-            for (let c = 0; c < semanasOrd.length; c++) {
-              const v = r.sem.get(semanasOrd[c]);
-              row[4 + c] = v !== undefined ? v / 100000 : null;
-            }
-            return row;
-          });
-          state.datasets.semanal = {
-            cols: cols, rows: rows,
-            sheetName: "FIASA - Fabbisogno per Settiman",
-            fileName: "FIASA - Fabbisogno per Settimane " + tagLinha + "_" + ymdRef + ".xlsx",
-            label: "Baixar Semanal (" + rows.length.toLocaleString("pt-BR") + " linhas)"
-          };
-        }
-
-        if (gerarMes) {
-          const cols = ["DISEGNO", "DESCRIZIONE", "FLAG-PP-PA", "MOD-PROG"].concat(mesesOrd);
-          const rows = regsOrdenados.map(r => {
-            const row = new Array(cols.length);
-            row[0] = r.disegno; row[1] = mapaDesc.get(r.disegno) || ""; row[2] = r.flag; row[3] = r.mod;
-            for (let c = 0; c < mesesOrd.length; c++) {
-              const v = r.mes.get(mesesOrd[c]);
-              row[4 + c] = v !== undefined ? v / 100000 : null;
-            }
-            return row;
-          });
-          state.datasets.mensal = {
-            cols: cols, rows: rows,
-            sheetName: "FIASA - Fabbisogno per Mese",
-            fileName: "FIASA - Fabbisogno per Mese " + tagLinha + "_" + ymdRef + ".xlsx",
-            label: "Baixar Mensal (" + rows.length.toLocaleString("pt-BR") + " linhas)"
-          };
-        }
-
-        let semanasJanela = [];
-        if (gerarEdt) {
-          const semS = calcularSemanaAccess(ymdRef);
-          const validas = semanasOrd.filter(s => s >= semS);
-          semanasJanela = validas.slice(0, qtdSemanasSoma);
-          const nomeColSoma = qtdSemanasSoma > 1 ? ("Soma até S+" + (qtdSemanasSoma - 1)) : "Soma S";
-
-          const baseEdt = apenasPP ? regsOrdenados.filter(r => r.flag === "P") : regsOrdenados.slice();
-          const itensEdt = [];
-          const somaPorDisegno = new Map();
-          let ultDis = null, acumMod = "";
-
-          for (let i = 0; i < baseEdt.length; i++) {
-            const r = baseEdt[i];
-            if (r.disegno === ultDis) {
-              if (r.mod) acumMod = acumMod ? (acumMod + ";" + r.mod) : r.mod;
-            } else {
-              ultDis = r.disegno; acumMod = r.mod;
-            }
-            let somaJanelaScaled = 0;
-            for (let w = 0; w < semanasJanela.length; w++) somaJanelaScaled += (r.sem.get(semanasJanela[w]) || 0);
-            somaPorDisegno.set(r.disegno, (somaPorDisegno.get(r.disegno) || 0) + somaJanelaScaled);
-            itensEdt.push({ reg: r, modelosProg: acumMod, numCaract: acumMod.length, somaJanelaScaled: somaJanelaScaled });
+        const rows = registros.map((r) => {
+          const desc = mapaDesc.get(r.disegno.trim()) ?? mapaDesc.get(r.disegno) ?? "";
+          const arr = new Array(headers.length);
+          arr[0] = r.disegno;
+          arr[1] = desc;
+          arr[2] = r.flag;
+          arr[3] = r.mod;
+          for (let j = 0; j < colsPeriodos.length; j++) {
+            const p = colsPeriodos[j];
+            const v = r.periodos[p];
+            arr[4 + j] = v !== undefined ? Math.round(v * 1e5) / 1e5 : null;
           }
-
-          itensEdt.sort((a, b) => {
-            if (b.numCaract !== a.numCaract) return b.numCaract - a.numCaract;
-            if (a.reg.disegno !== b.reg.disegno) return a.reg.disegno < b.reg.disegno ? -1 : 1;
-            if (b.reg.mod !== a.reg.mod) return b.reg.mod < a.reg.mod ? -1 : 1;
-            return 0;
-          });
-
-          const cols = ["DISEGNO", "DESCRIZIONE", "FLAG-PP-PA", "MOD-PROG", "Modelos Prog", "Num.caract", "Soma Total", nomeColSoma].concat(semanasOrd);
-          const rows = itensEdt.map(item => {
-            const r = item.reg;
-            const row = new Array(cols.length);
-            row[0] = r.disegno; row[1] = mapaDesc.get(r.disegno) || ""; row[2] = r.flag; row[3] = r.mod;
-            row[4] = item.modelosProg; row[5] = item.numCaract;
-            row[6] = (somaPorDisegno.get(r.disegno) || 0) / 100000;
-            row[7] = item.somaJanelaScaled / 100000;
-            for (let c = 0; c < semanasOrd.length; c++) {
-              const v = r.sem.get(semanasOrd[c]);
-              row[8 + c] = v !== undefined ? v / 100000 : null;
-            }
-            return row;
-          });
-
-          state.datasets.editada = {
-            cols: cols, rows: rows,
-            sheetName: "FIASA - Fabbisogno per Settiman",
-            fileName: "FIASA - Fabbisogno per Settimane " + tagLinha + " editado soma S ate S+" + (qtdSemanasSoma - 1) + "_" + ymdRef + ".xlsx",
-            label: "Baixar Editada S até S+" + (qtdSemanasSoma - 1) + " (" + rows.length.toLocaleString("pt-BR") + " linhas)"
-          };
-        }
-
-        const ordemChaves = ["editada", "semanal", "mensal"].filter(k => state.datasets[k]);
-        let stepPct = 66;
-        const inc = Math.floor(20 / Math.max(1, ordemChaves.length));
-
-        for (const chave of ordemChaves) {
-          setProgress(stepPct, "Compactando Excel (" + chave + ")...");
-          await sleep(15);
-          const bytes = await gerarXlsxBytesAsync(state.datasets[chave]);
-          state.xlsxCache[chave] = bytes;
-          await salvarNoHistoricoLocal(state.datasets[chave].fileName, bytes);
-          stepPct += inc;
-        }
-
-        let zipBytes = null;
-        if (ordemChaves.length > 1) {
-          setProgress(88, "Empacotando arquivo .ZIP...");
-          await sleep(15);
-          const listaZip = ordemChaves.map(k => ({ name: state.datasets[k].fileName, data: state.xlsxCache[k] }));
-          zipBytes = await criarZipAsync(listaZip, false);
-        }
-
-        state.meta = {
-          origem: "Nova Extração",
-          dataFormatada: ymdRef.slice(6, 8) + "/" + ymdRef.slice(4, 6) + "/" + ymdRef.slice(0, 4),
-          ymdRef: ymdRef,
-          linhasResumo: linhasValidas.toLocaleString("pt-BR") + " reg / " + pnsUnicos.size.toLocaleString("pt-BR") + " PNs",
-          semanasJanela: semanasJanela,
-          qtdSemanasSoma: qtdSemanasSoma,
-          zipBytes: zipBytes,
-          podeEnviarSP: true
-        };
-
-        renderResultados();
-
-        const enviarAuto = document.getElementById("chkEnviarAutoSP").checked;
-        if (enviarAuto && obterFlowUrl()) {
-          setProgress(92, "Enviando planilhas para a pasta do SharePoint...");
-          await sleep(15);
-          await enviarArquivosParaSharePoint(ordemChaves);
-        } else {
-          await carregarHistorico();
-        }
-
-        setProgress(100, "Concluído!");
-        const dtSeg = ((performance.now() - t0) / 1000).toFixed(2);
-        document.getElementById("statusTempo").textContent = "Concluído em " + dtSeg + "s";
-      } catch (err) {
-        console.error(err);
-        mostrarErro("Erro durante o processamento:\n" + (err && err.message ? err.message : String(err)));
-        setProgress(0, "Erro.");
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    document.getElementById("btnProcessar").addEventListener("click", processarTudo);
-
-    // =========================================================================
-    // HISTÓRICO DE ARQUIVOS ANTIGOS (SHAREPOINT + LOCAL)
-    // =========================================================================
-    function classificarTipoNome(nome) {
-      const n = (nome || "").toLowerCase();
-      if (n.includes("editado") || n.includes("s ate")) return "editada";
-      if (n.includes("mese")) return "mensal";
-      if (n.includes("settiman")) return "semanal";
-      return "outro";
-    }
-
-    function formatarDataIso(iso) {
-      if (!iso) return "-";
-      const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return String(iso);
-      return d.toLocaleString("pt-BR");
-    }
-
-    async function carregarHistorico() {
-      const statusEl = document.getElementById("histStatus");
-      statusEl.textContent = "Carregando arquivos...";
-      limparErro();
-
-      const combinados = [];
-      const nomesVistos = new Set();
-
-      // 1. Tenta listar da pasta do SharePoint via Power Automate
-      if (obterFlowUrl()) {
-        try {
-          const resp = await chamarPowerAutomate({ acao: "listar" });
-          const itens = Array.isArray(resp) ? resp : (resp.arquivos || resp.value || []);
-          for (const it of itens) {
-            const nome = it.nome || it.Name || it["{FilenameWithExtension}"] || "";
-            if (!nome.toLowerCase().endsWith(".xlsx")) continue;
-            nomesVistos.add(nome);
-            combinados.push({
-              origem: "sharepoint",
-              nome: nome,
-              tipo: classificarTipoNome(nome),
-              modificado: it.modificado || it.Modified || "",
-              tamanho: Number(it.tamanho || it.Size || 0),
-              identificador: it.identificador || it["{Identifier}"] || it.Id || "",
-              link: it.link || it["{Link}"] || ""
-            });
-          }
-        } catch (err) {
-          mostrarErro("Não foi possível listar a pasta do SharePoint:\n" + err.message);
-        }
-      }
-
-      // 2. Complementa com o histórico local salvo no navegador (IndexedDB)
-      const locais = await listarHistoricoLocal();
-      for (const loc of locais) {
-        if (nomesVistos.has(loc.nome)) continue;
-        combinados.push({
-          origem: "local",
-          nome: loc.nome,
-          tipo: classificarTipoNome(loc.nome),
-          modificado: loc.modificado || "",
-          tamanho: Number(loc.tamanho || 0),
-          identificador: loc.nome,
-          link: ""
+          return arr;
         });
+
+        return { headers, rows, colsPeriodos };
       }
 
-      combinados.sort((a, b) => String(b.modificado).localeCompare(String(a.modificado)));
-      state.historicoLista = combinados;
-      statusEl.textContent = combinados.length + " planilha(s) disponível(is)";
-      renderTabelaHistorico();
-    }
+      function montarEditada(semanalData) {
+        const colsSemanas = semanalData.colsPeriodos;
+        const semS = calcularSemanaAccess(opts.dataRefISO.replace(/-/g, ""));
+        const semanasValidas = colsSemanas.filter((c) => c >= semS);
+        const semanasSoma = semanasValidas.slice(0, opts.qtdSemanasSoma);
+        const nomeColSoma = opts.qtdSemanasSoma > 1 ? `Soma até S+${opts.qtdSemanasSoma - 1}` : "Soma S";
 
-    function renderTabelaHistorico() {
-      const busca = document.getElementById("histBusca").value.trim().toUpperCase();
-      const tipoSel = document.getElementById("histTipo").value;
-      const tbody = document.getElementById("histTableBody");
+        const indicesSoma = semanasSoma.map((s) => 4 + colsSemanas.indexOf(s));
 
-      const filt = state.historicoLista.filter(it => {
-        if (tipoSel && it.tipo !== tipoSel) return false;
-        if (busca && !it.nome.toUpperCase().includes(busca)) return false;
-        return true;
-      });
-
-      if (filt.length === 0) {
-        tbody.innerHTML = '\x3ctr\x3e\x3ctd colspan="5" style="text-align:center;color:var(--muted);padding:22px;"\x3eNenhum arquivo encontrado. Clique em "Gerar Novo Fabbisogno" ou abra um .xlsx do PC.\x3c/td\x3e\x3c/tr\x3e';
-        return;
-      }
-
-      tbody.innerHTML = "";
-      for (const item of filt) {
-        const tr = document.createElement("tr");
-
-        const tdNome = document.createElement("td");
-        tdNome.style.fontWeight = "600";
-        tdNome.textContent = item.nome;
-
-        const tdOrigem = document.createElement("td");
-        const badgeO = document.createElement("span");
-        badgeO.className = "tag-origem " + (item.origem === "sharepoint" ? "tag-sp" : "tag-local");
-        badgeO.textContent = item.origem === "sharepoint" ? "SharePoint" : "Cache Local";
-        tdOrigem.appendChild(badgeO);
-        if (item.tipo !== "outro") {
-          const badgeT = document.createElement("span");
-          badgeT.className = "tag-origem tag-tipo";
-          badgeT.textContent = item.tipo.toUpperCase();
-          tdOrigem.appendChild(badgeT);
+        let filtradas = semanalData.rows;
+        if (opts.apenasPP) {
+          filtradas = filtradas.filter((r) => r[2] === "P");
         }
 
-        const tdData = document.createElement("td");
-        tdData.textContent = formatarDataIso(item.modificado);
-
-        const tdTam = document.createElement("td");
-        tdTam.className = "num";
-        tdTam.textContent = item.tamanho > 0 ? (item.tamanho / 1048576).toFixed(2) + " MB" : "-";
-
-        const tdAcoes = document.createElement("td");
-        tdAcoes.style.display = "flex";
-        tdAcoes.style.gap = "6px";
-
-        const btnVer = document.createElement("button");
-        btnVer.className = "btn btn-primary btn-sm";
-        btnVer.textContent = "Consultar na Tela";
-        btnVer.onclick = () => abrirArquivoDoHistorico(item, btnVer);
-        tdAcoes.appendChild(btnVer);
-
-        if (item.origem === "sharepoint" && item.link) {
-          const aDown = document.createElement("a");
-          aDown.className = "btn btn-outline btn-sm";
-          aDown.href = item.link;
-          aDown.target = "_blank";
-          aDown.rel = "noopener noreferrer";
-          aDown.textContent = "Abrir no SharePoint ↗";
-          tdAcoes.appendChild(aDown);
-        }
-
-        tr.appendChild(tdNome);
-        tr.appendChild(tdOrigem);
-        tr.appendChild(tdData);
-        tr.appendChild(tdTam);
-        tr.appendChild(tdAcoes);
-        tbody.appendChild(tr);
-      }
-    }
-
-    async function abrirArquivoDoHistorico(item, btnEl) {
-      limparErro();
-      const origTxt = btnEl ? btnEl.textContent : "";
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Carregando..."; }
-
-      try {
-        let bytes = null;
-        if (item.origem === "sharepoint") {
-          const resp = await chamarPowerAutomate({
-            acao: "abrir",
-            identificador: item.identificador,
-            nomeArquivo: item.nome
-          });
-          const b64 = resp.conteudoBase64 || resp.contentBytes || resp.$content || "";
-          if (!b64) throw new Error("O fluxo não retornou o conteúdo Base64 do arquivo.");
-          bytes = base64ParaUint8(b64);
-        } else {
-          bytes = await lerDoHistoricoLocal(item.nome);
-          if (!bytes) throw new Error("Arquivo não encontrado no cache local.");
-        }
-
-        await abrirXlsxBytesNaConsulta(bytes, item.nome, item.origem === "sharepoint" ? "Histórico SharePoint" : "Histórico Local", item.modificado);
-      } catch (err) {
-        console.error(err);
-        mostrarErro("Erro ao abrir arquivo antigo:\n" + (err && err.message ? err.message : String(err)));
-      } finally {
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt; }
-      }
-    }
-
-    async function abrirXlsxBytesNaConsulta(bytes, fileName, origemLabel, dataMod) {
-      const ds = await lerXlsxParaDataset(bytes, fileName);
-      limparBlobUrls();
-      state.datasets = { arquivo: ds };
-      state.xlsxCache = { arquivo: bytes };
-      state.meta = {
-        origem: origemLabel,
-        dataFormatada: formatarDataIso(dataMod),
-        ymdRef: "",
-        linhasResumo: ds.rows.length.toLocaleString("pt-BR") + " linhas",
-        semanasJanela: [],
-        qtdSemanasSoma: 3,
-        zipBytes: null,
-        podeEnviarSP: (origemLabel === "Arquivo do PC" && Boolean(obterFlowUrl()))
-      };
-      renderResultados();
-      document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth" });
-    }
-
-    document.getElementById("btnAtualizarHist").addEventListener("click", carregarHistorico);
-    document.getElementById("histBusca").addEventListener("input", renderTabelaHistorico);
-    document.getElementById("histTipo").addEventListener("change", renderTabelaHistorico);
-
-    document.getElementById("btnAbrirLocalXlsx").addEventListener("click", () => {
-      document.getElementById("inputLocalXlsx").click();
-    });
-    document.getElementById("inputLocalXlsx").addEventListener("change", async (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      try {
-        const ab = await f.arrayBuffer();
-        const bytes = new Uint8Array(ab);
-        await abrirXlsxBytesNaConsulta(bytes, f.name, "Arquivo do PC", new Date(f.lastModified).toISOString());
-      } catch (err) {
-        mostrarErro("Erro ao ler .xlsx do computador:\n" + err.message);
-      }
-      e.target.value = "";
-    });
-
-    // =========================================================================
-    // RENDERIZAÇÃO DE RESULTADOS, DOWNLOADS, TABELA E GRÁFICO
-    // =========================================================================
-    function criarLinkDownloadNativo(bytes, fileName, mime, textoBotao, classeBtn) {
-      const blob = new Blob([bytes], { type: mime });
-      const url = URL.createObjectURL(blob);
-      state.blobUrls.push(url);
-      const mb = (bytes.length / 1048576).toFixed(2);
-      const a = document.createElement("a");
-      a.className = "btn " + classeBtn;
-      a.href = url;
-      a.download = fileName;
-      a.textContent = textoBotao + " [" + mb + " MB]";
-      return a;
-    }
-
-    function renderResultados() {
-      document.getElementById("resultsSection").classList.remove("hidden");
-      document.getElementById("spUploadStatus").textContent = "";
-
-      const m = state.meta;
-      document.getElementById("kpiOrigem").textContent = m.origem;
-      document.getElementById("kpiData").textContent = m.dataFormatada;
-      document.getElementById("kpiLinhas").textContent = m.linhasResumo;
-      document.getElementById("kpiJanelaLabel").textContent = m.semanasJanela.length ? ("Janela S até S+" + (m.qtdSemanasSoma - 1)) : "Colunas na Planilha";
-
-      const ordemChaves = ["editada", "semanal", "mensal", "arquivo"].filter(k => state.datasets[k]);
-      document.getElementById("kpiJanela").textContent = m.semanasJanela.length
-        ? m.semanasJanela.join(" | ")
-        : (state.datasets[ordemChaves[0]].cols.length + " colunas");
-
-      const dlBar = document.getElementById("downloadButtons");
-      dlBar.innerHTML = "";
-
-      for (const chave of ordemChaves) {
-        const ds = state.datasets[chave];
-        const link = criarLinkDownloadNativo(
-          state.xlsxCache[chave],
-          ds.fileName,
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          ds.label,
-          "btn-outline"
-        );
-        dlBar.appendChild(link);
-      }
-
-      if (m.zipBytes) {
-        const linkZip = criarLinkDownloadNativo(
-          m.zipBytes,
-          "FIASA_Fabbisogno_Saidas_" + m.ymdRef + ".zip",
-          "application/zip",
-          "Baixar Todas (.ZIP)",
-          "btn-zip"
-        );
-        dlBar.appendChild(linkZip);
-      }
-
-      if (m.podeEnviarSP) {
-        const btnEnviar = document.createElement("button");
-        btnEnviar.className = "btn btn-sp";
-        btnEnviar.textContent = "Enviar para a Pasta do SharePoint";
-        btnEnviar.onclick = async () => {
-          btnEnviar.disabled = true;
-          try {
-            await enviarArquivosParaSharePoint(ordemChaves);
-          } catch (err) {
-            mostrarErro("Erro ao enviar para o SharePoint:\n" + err.message);
-          } finally {
-            btnEnviar.disabled = false;
-          }
-        };
-        dlBar.appendChild(btnEnviar);
-      }
-
-      const tabsBar = document.getElementById("tabsBar");
-      tabsBar.innerHTML = "";
-      const titulos = {
-        editada: "Editada (S até S+" + (m.qtdSemanasSoma - 1) + ")",
-        semanal: "Semanal",
-        mensal: "Mensal",
-        arquivo: state.datasets.arquivo ? state.datasets.arquivo.fileName : "Planilha"
-      };
-
-      ordemChaves.forEach((chave, idx) => {
-        const b = document.createElement("button");
-        b.className = "tab-btn" + (idx === 0 ? " active" : "");
-        b.textContent = titulos[chave];
-        b.dataset.tab = chave;
-        b.onclick = () => selecionarAba(chave);
-        tabsBar.appendChild(b);
-      });
-
-      selecionarAba(ordemChaves[0]);
-    }
-
-    function selecionarAba(chave) {
-      state.activeTab = chave;
-      state.sortColIdx = -1;
-      state.sortAsc = true;
-      state.page = 1;
-
-      document.querySelectorAll(".tab-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === chave);
-      });
-
-      const ds = state.datasets[chave];
-      const modCol = ds.cols.indexOf("MOD-PROG");
-      const modsSet = new Set();
-      if (modCol >= 0) {
-        for (const r of ds.rows) if (r[modCol]) modsSet.add(String(r[modCol]));
-      }
-      const selMod = document.getElementById("filtroMod");
-      const modAtual = selMod.value;
-      selMod.innerHTML = '\x3coption value=""\x3eTodos os modelos\x3c/option\x3e';
-      Array.from(modsSet).sort().forEach(m => {
-        const opt = document.createElement("option");
-        opt.value = m;
-        opt.textContent = m;
-        selMod.appendChild(opt);
-      });
-      if (modsSet.has(modAtual)) selMod.value = modAtual;
-
-      aplicarFiltros();
-    }
-
-    function aplicarFiltros() {
-      const ds = state.datasets[state.activeTab];
-      if (!ds) return;
-
-      const idxDis = Math.max(0, ds.cols.indexOf("DISEGNO"));
-      const idxDesc = ds.cols.indexOf("DESCRIZIONE");
-      const idxFlag = ds.cols.indexOf("FLAG-PP-PA");
-      const idxMod = ds.cols.indexOf("MOD-PROG");
-
-      const busca = document.getElementById("filtroBusca").value.trim().toUpperCase();
-      const termos = busca ? busca.split(",").map(t => t.trim()).filter(Boolean) : [];
-      const modSel = document.getElementById("filtroMod").value;
-      const flagSel = document.getElementById("filtroFlag").value;
-
-      let res = ds.rows.filter(r => {
-        if (modSel && idxMod >= 0 && String(r[idxMod] || "") !== modSel) return false;
-        if (flagSel && idxFlag >= 0 && String(r[idxFlag] || "") !== flagSel) return false;
-        if (termos.length > 0) {
-          const dis = String(r[idxDis] || "").toUpperCase();
-          const desc = idxDesc >= 0 ? String(r[idxDesc] || "").toUpperCase() : "";
-          let ok = false;
-          for (let i = 0; i < termos.length; i++) {
-            if (dis.includes(termos[i]) || desc.includes(termos[i])) { ok = true; break; }
-          }
-          if (!ok) return false;
-        }
-        return true;
-      });
-
-      if (state.sortColIdx >= 0) {
-        const idx = state.sortColIdx;
-        const dir = state.sortAsc ? 1 : -1;
-        res = res.slice().sort((a, b) => {
-          const va = a[idx], vb = b[idx];
-          if (va === vb) return 0;
-          if (va === null || va === undefined) return 1;
-          if (vb === null || vb === undefined) return -1;
-          if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
-          return String(va).localeCompare(String(vb)) * dir;
+        // Ordenar por DISEGNO asc, MOD-PROG asc
+        const ordenadas = filtradas.slice().sort((a, b) => {
+          if (a[0] !== b[0]) return a[0] < b[0] ? -1 : 1;
+          if (a[3] !== b[3]) return a[3] < b[3] ? -1 : 1;
+          return 0;
         });
-      }
 
-      state.filteredRows = res;
-      state.page = 1;
-      renderTabela();
-      renderGrafico();
-    }
+        // Acumular Modelos Prog e calcular soma S até S+N
+        let ultimoDisegno = null;
+        let acumAtual = "";
+        const somaPorDisegno = new Map();
 
-    function renderTabela() {
-      const ds = state.datasets[state.activeTab];
-      const rows = state.filteredRows;
-      const total = rows.length;
-      const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
-      if (state.page > totalPages) state.page = totalPages;
-
-      const start = (state.page - 1) * state.pageSize;
-      const end = Math.min(total, start + state.pageSize);
-      const slice = rows.slice(start, end);
-
-      const thead = document.getElementById("tableHead");
-      thead.innerHTML = "";
-      const trH = document.createElement("tr");
-      ds.cols.forEach((col, idx) => {
-        const th = document.createElement("th");
-        const seta = state.sortColIdx === idx ? (state.sortAsc ? " ▲" : " ▼") : "";
-        th.textContent = col + seta;
-        th.onclick = () => {
-          if (state.sortColIdx === idx) state.sortAsc = !state.sortAsc;
-          else { state.sortColIdx = idx; state.sortAsc = true; }
-          aplicarFiltros();
-        };
-        trH.appendChild(th);
-      });
-      thead.appendChild(trH);
-
-      const tbody = document.getElementById("tableBody");
-      const htmlRows = [];
-      for (let i = 0; i < slice.length; i++) {
-        const r = slice[i];
-        let cells = "\x3ctr\x3e";
-        for (let c = 0; c < ds.cols.length; c++) {
-          const v = r[c];
-          if (v === null || v === undefined || v === "") {
-            cells += "\x3ctd\x3e\x3c/td\x3e";
-          } else if (typeof v === "number") {
-            const fmt = Number.isInteger(v) ? v.toLocaleString("pt-BR") : v.toLocaleString("pt-BR", { maximumFractionDigits: 5 });
-            cells += '\x3ctd class="num"\x3e' + fmt + "\x3c/td\x3e";
+        const enriquecidas = ordenadas.map((r) => {
+          const dis = r[0];
+          const modStr = String(r[3] || "").trim();
+          if (dis === ultimoDisegno) {
+            if (modStr) acumAtual = acumAtual ? `${acumAtual};${modStr}` : modStr;
           } else {
-            cells += "\x3ctd\x3e" + escXml(v) + "\x3c/td\x3e";
+            ultimoDisegno = dis;
+            acumAtual = modStr;
           }
-        }
-        cells += "\x3c/tr\x3e";
-        htmlRows.push(cells);
-      }
-      tbody.innerHTML = htmlRows.join("");
 
-      const inicioDisp = total === 0 ? 0 : start + 1;
-      document.getElementById("pagInfo").textContent =
-        "Exibindo " + inicioDisp + "–" + end + " de " + total.toLocaleString("pt-BR") +
-        " registros filtrados (total na aba: " + ds.rows.length.toLocaleString("pt-BR") + ")";
-      document.getElementById("pagNum").textContent = "Página " + state.page + " de " + totalPages;
-      document.getElementById("btnPrevPage").disabled = state.page <= 1;
-      document.getElementById("btnNextPage").disabled = state.page >= totalPages;
+          let somaJanela = 0;
+          for (let k = 0; k < indicesSoma.length; k++) {
+            const val = r[indicesSoma[k]];
+            if (typeof val === "number") somaJanela += val;
+          }
+          somaJanela = Math.round(somaJanela * 1e5) / 1e5;
+
+          somaPorDisegno.set(dis, (somaPorDisegno.get(dis) || 0) + somaJanela);
+
+          return {
+            orig: r,
+            modelosProg: acumAtual,
+            numCaract: acumAtual.length,
+            somaJanela
+          };
+        });
+
+        // Ordenar por Num.caract DESC, DISEGNO ASC, MOD-PROG DESC
+        enriquecidas.sort((a, b) => {
+          if (a.numCaract !== b.numCaract) return b.numCaract - a.numCaract;
+          if (a.orig[0] !== b.orig[0]) return a.orig[0] < b.orig[0] ? -1 : 1;
+          if (a.orig[3] !== b.orig[3]) return a.orig[3] > b.orig[3] ? -1 : 1;
+          return 0;
+        });
+
+        const headers = [
+          "DISEGNO",
+          "DESCRIZIONE",
+          "FLAG-PP-PA",
+          "MOD-PROG",
+          "Modelos Prog",
+          "Num.caract",
+          "Soma Total",
+          nomeColSoma,
+          ...colsSemanas
+        ];
+
+        const rows = enriquecidas.map((item) => {
+          const r = item.orig;
+          const somaTotal = Math.round((somaPorDisegno.get(r[0]) || 0) * 1e5) / 1e5;
+          const arr = new Array(headers.length);
+          arr[0] = r[0];
+          arr[1] = r[1];
+          arr[2] = r[2];
+          arr[3] = r[3];
+          arr[4] = item.modelosProg;
+          arr[5] = item.numCaract;
+          arr[6] = somaTotal;
+          arr[7] = item.somaJanela;
+          for (let j = 0; j < colsSemanas.length; j++) {
+            arr[8 + j] = r[4 + j];
+          }
+          return arr;
+        });
+
+        return { headers, rows, colsPeriodos: colsSemanas, semanasSoma };
+      }
+
+      const tables = {};
+      let semanalData = null;
+      let semanasSoma = [];
+
+      if (precisaSemanal) {
+        semanalData = montarPivot(mapSemanal, setSemanas);
+      }
+      if (opts.saidas.includes("editada") && semanalData) {
+        const edit = montarEditada(semanalData);
+        tables.editada = edit;
+        semanasSoma = edit.semanasSoma;
+      }
+      if (opts.saidas.includes("semanal") && semanalData) {
+        tables.semanal = semanalData;
+      }
+      if (opts.saidas.includes("mensal")) {
+        tables.mensal = montarPivot(mapMensal, setMeses);
+      }
+
+      return {
+        dataRefISO: opts.dataRefISO,
+        qtdSemanasSoma: opts.qtdSemanasSoma,
+        excluirSobreLinha: opts.excluirSobreLinha,
+        linhasValidas,
+        pnsUnicos: setPns.size,
+        semanasSoma,
+        tables
+      };
     }
 
-    function renderGrafico() {
-      const ds = state.datasets[state.activeTab];
-      const box = document.getElementById("chartBox");
-      const periodoIndices = [];
-      const labels = [];
+    // =========================================================================
+    // GERAÇÃO DE EXCEL (.XLSX) E ZIP NO NAVEGADOR
+    // =========================================================================
+    function gerarExcelArrayBuffer(tableObj, sheetName) {
+      const aoa = [tableObj.headers, ...tableObj.rows];
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
 
-      ds.cols.forEach((c, idx) => {
-        if (/^20\d{2}-\d{2}$/.test(c)) {
-          periodoIndices.push(idx);
-          labels.push(c);
-        }
+      // Larguras iniciais
+      ws["!cols"] = tableObj.headers.map((h, idx) => {
+        if (idx === 0) return { wch: 16 };
+        if (idx === 1) return { wch: 42 };
+        if (idx === 2 || idx === 3) return { wch: 13 };
+        if (h === "Modelos Prog") return { wch: 24 };
+        return { wch: 13 };
       });
 
-      if (periodoIndices.length === 0) {
-        box.classList.add("hidden");
-        return;
-      }
-      box.classList.remove("hidden");
+      // AutoFilter
+      const lastCol = XLSX.utils.encode_col(tableObj.headers.length - 1);
+      ws["!autofilter"] = { ref: `A1:${lastCol}${tableObj.rows.length + 1}` };
 
-      const totais = new Array(periodoIndices.length).fill(0);
-      for (const r of state.filteredRows) {
-        for (let p = 0; p < periodoIndices.length; p++) {
-          const v = r[periodoIndices[p]];
-          if (typeof v === "number") totais[p] += v;
-        }
-      }
-
-      const canvas = document.getElementById("chartCanvas");
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.max(600, rect.width) * dpr;
-      canvas.height = 240 * dpr;
-      const ctx = canvas.getContext("2d");
-      ctx.scale(dpr, dpr);
-
-      const W = canvas.width / dpr;
-      const H = 240;
-      ctx.clearRect(0, 0, W, H);
-
-      const padL = 72, padR = 16, padT = 18, padB = 46;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-      const maxVal = Math.max(1, ...totais);
-
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.fillStyle = "#64748b";
-      ctx.font = "11px Segoe UI, sans-serif";
-      ctx.textAlign = "right";
-      for (let g = 0; g <= 4; g++) {
-        const y = padT + plotH - (g / 4) * plotH;
-        const val = (g / 4) * maxVal;
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(W - padR, y);
-        ctx.stroke();
-        ctx.fillText(Math.round(val).toLocaleString("pt-BR"), padL - 8, y + 4);
-      }
-
-      const step = plotW / labels.length;
-      const barW = Math.max(2, step * 0.68);
-      ctx.fillStyle = "#1f4e78";
-
-      for (let i = 0; i < labels.length; i++) {
-        const hBar = (totais[i] / maxVal) * plotH;
-        const x = padL + i * step + (step - barW) / 2;
-        const y = padT + plotH - hBar;
-        ctx.fillRect(x, y, barW, hBar);
-
-        const salto = labels.length > 24 ? 3 : 1;
-        if (i % salto === 0) {
-          ctx.save();
-          ctx.translate(x + barW / 2, padT + plotH + 8);
-          ctx.rotate(-Math.PI / 5);
-          ctx.fillStyle = "#475569";
-          ctx.textAlign = "right";
-          ctx.fillText(labels[i], 0, 6);
-          ctx.restore();
-          ctx.fillStyle = "#1f4e78";
-        }
-      }
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 31));
+      return XLSX.write(wb, { bookType: "xlsx", type: "array" });
     }
 
-    document.getElementById("filtroBusca").addEventListener("input", aplicarFiltros);
-    document.getElementById("filtroMod").addEventListener("change", aplicarFiltros);
-    document.getElementById("filtroFlag").addEventListener("change", aplicarFiltros);
-    document.getElementById("btnLimparFiltros").addEventListener("click", () => {
-      document.getElementById("filtroBusca").value = "";
-      document.getElementById("filtroMod").value = "";
-      document.getElementById("filtroFlag").value = "";
-      aplicarFiltros();
-    });
-    document.getElementById("btnPrevPage").addEventListener("click", () => {
-      if (state.page > 1) { state.page--; renderTabela(); }
-    });
-    document.getElementById("btnNextPage").addEventListener("click", () => {
-      const totalPages = Math.max(1, Math.ceil(state.filteredRows.length / state.pageSize));
-      if (state.page < totalPages) { state.page++; renderTabela(); }
-    });
-    window.addEventListener("resize", () => { if (state.activeTab) renderGrafico(); });
+    function dispararDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
 
-    // Inicialização
-    atualizarStatusConexaoUI();
-    carregarHistorico();
+    function getMetadadosSaida(chave, res) {
+      const dtStr = res.dataRefISO.replace(/-/g, "");
+      const tagLinha = res.excluirSobreLinha ? "SEM sobre linha" : "COM sobre linha";
+      const n = res.qtdSemanasSoma;
+      if (chave === "editada") {
+        return {
+          filename: `FIASA - Fabbisogno per Settimane ${tagLinha} editado soma S ate S+${n - 1}_${dtStr}.xlsx`,
+          sheetName: "FIASA - Fabbisogno per Settiman",
+          label: `📥 Baixar Editada (S até S+${n - 1})`,
+          tabTitle: `Editada (S até S+${n - 1})`
+        };
+      }
+      if (chave === "semanal") {
+        return {
+          filename: `FIASA - Fabbisogno per Settimane ${tagLinha}_${dtStr}.xlsx`,
+          sheetName: "FIASA - Fabbisogno per Settiman",
+          label: "📥 Baixar Semanal",
+          tabTitle: "Semanal"
+        };
+      }
+      return {
+        filename: `FIASA - Fabbisogno per Mese ${tagLinha}_${dtStr}.xlsx`,
+        sheetName: "FIASA - Fabbisogno per Mese",
+        label: "📥 Baixar Mensal",
+        tabTitle: "Mensal"
+      };
+    }
+
+    function obterBufferExcelSaida(chave) {
+      if (state.excelCache[chave]) return state.excelCache[chave];
+      const meta = getMetadadosSaida(chave, state.resultado);
+      const ab = gerarExcelArrayBuffer(state.resultado.tables[chave], meta.sheetName);
+      state.excelCache[chave] = ab;
+      return ab;
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DE TABELA, FILTROS E GRÁFICO
+    // =========================================================================
+    function popularFiltros(tableObj, selModId, selFlagId) {
+      const idxMod = tableObj.headers.indexOf("MOD-PROG");
+      const idxFlag = tableObj.headers.indexOf("FLAG-PP-PA");
+      const mods = new Set();
+      const flags = new Set();
+
+      for (let i = 0; i < tableObj.rows.length; i++) {
+        const r = tableObj.rows[i];
+        if (idxMod >= 0 && r[idxMod]) mods.add(String(r[idxMod]).trim());
+        if (idxFlag >= 0 && r[idxFlag]) flags.add(String(r[idxFlag]).trim());
+      }
+
+      const selMod = document.getElementById(selModId);
+      selMod.innerHTML = `<option value="">Todos (${mods.size})</option>` +
+        Array.from(mods).sort().map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+
+      const selFlag = document.getElementById(selFlagId);
+      selFlag.innerHTML = `<option value="">Todos (${flags.size})</option>` +
+        Array.from(flags).sort().map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderizarTabelaEGrafico(config) {
+      const { tableObj, busca, mod, flag, tblId, metaId, chartCanvasId, chartBoxId, chartStateKey } = config;
+      if (!tableObj) return;
+
+      const idxDis = tableObj.headers.indexOf("DISEGNO");
+      const idxDesc = tableObj.headers.indexOf("DESCRIZIONE");
+      const idxMod = tableObj.headers.indexOf("MOD-PROG");
+      const idxFlag = tableObj.headers.indexOf("FLAG-PP-PA");
+
+      const termos = busca
+        .split(",")
+        .map((t) => t.trim().toUpperCase())
+        .filter(Boolean);
+
+      const filtradas = [];
+      for (let i = 0; i < tableObj.rows.length; i++) {
+        const r = tableObj.rows[i];
+        if (mod && idxMod >= 0 && String(r[idxMod] || "").trim() !== mod) continue;
+        if (flag && idxFlag >= 0 && String(r[idxFlag] || "").trim() !== flag) continue;
+
+        if (termos.length > 0) {
+          const sDis = idxDis >= 0 ? String(r[idxDis] || "").toUpperCase() : "";
+          const sDesc = idxDesc >= 0 ? String(r[idxDesc] || "").toUpperCase() : "";
+          let match = false;
+          for (let t = 0; t < termos.length; t++) {
+            if (sDis.includes(termos[t]) || sDesc.includes(termos[t])) {
+              match = true;
+              break;
+            }
+          }
+          if (!match) continue;
+        }
+        filtradas.push(r);
+      }
+
+      document.getElementById(metaId).innerHTML =
+        `Exibindo <strong>${formatarInteiroBR(filtradas.length)}</strong> de <strong>${formatarInteiroBR(tableObj.rows.length)}</strong> linhas`;
+
+      const tbl = document.getElementById(tblId);
+      const thead = tbl.querySelector("thead");
+      const tbody = tbl.querySelector("tbody");
+
+      thead.innerHTML = "<tr>" + tableObj.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("") + "</tr>";
+
+      const limit = Math.min(filtradas.length, 1000);
+      const chunks = [];
+      for (let i = 0; i < limit; i++) {
+        const r = filtradas[i];
+        let tds = "";
+        for (let c = 0; c < tableObj.headers.length; c++) {
+          const val = r[c];
+          const isNum = typeof val === "number";
+          tds += `<td class="${isNum ? "num" : ""}">${escapeHtml(formatarNumeroCelula(val))}</td>`;
+        }
+        chunks.push(`<tr>${tds}</tr>`);
+      }
+      tbody.innerHTML = chunks.join("") || `<tr><td colspan="${tableObj.headers.length}" style="text-align:center; padding:24px; color:#64748B;">Nenhum registro encontrado para os filtros aplicados.</td></tr>`;
+
+      // Gráfico de volume por período
+      const periodCols = [];
+      for (let c = 0; c < tableObj.headers.length; c++) {
+        const h = String(tableObj.headers[c]);
+        if (/^20\d{2}-\d{2}$/.test(h)) {
+          periodCols.push({ idx: c, label: h });
+        }
+      }
+
+      const chartBox = document.getElementById(chartBoxId);
+      if (periodCols.length === 0 || filtradas.length === 0) {
+        chartBox.classList.add("hidden");
+        return;
+      }
+      chartBox.classList.remove("hidden");
+
+      const sums = new Array(periodCols.length).fill(0);
+      for (let i = 0; i < filtradas.length; i++) {
+        const r = filtradas[i];
+        for (let p = 0; p < periodCols.length; p++) {
+          const v = Number(r[periodCols[p].idx]);
+          if (!Number.isNaN(v)) sums[p] += v;
+        }
+      }
+
+      const ctx = document.getElementById(chartCanvasId).getContext("2d");
+      if (state[chartStateKey]) {
+        state[chartStateKey].destroy();
+      }
+      state[chartStateKey] = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: periodCols.map((p) => p.label),
+          datasets: [
+            {
+              label: "Volume Total",
+              data: sums.map((v) => Math.round(v * 100) / 100),
+              backgroundColor: "rgba(31, 78, 120, 0.84)",
+              borderColor: "#1F4E78",
+              borderWidth: 1,
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => "Volume: " + Number(ctx.raw).toLocaleString("pt-BR")
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: (val) => Number(val).toLocaleString("pt-BR")
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // EVENTOS DE INTERFACE — ABAS E DROPZONES
+    // =========================================================================
+    document.getElementById("dataRef").value = hojeISO();
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    function configurarDropzone(dzId, inputId, onFile) {
+      const dz = document.getElementById(dzId);
+      const inp = document.getElementById(inputId);
+
+      ["dragenter", "dragover"].forEach((ev) => {
+        dz.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dz.classList.add("dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((ev) => {
+        dz.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dz.classList.remove("dragover");
+        });
+      });
+
+      dz.addEventListener("drop", (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) onFile(file);
+      });
+
+      inp.addEventListener("change", () => {
+        const file = inp.files?.[0];
+        if (file) onFile(file);
+      });
+    }
+
+    function atualizarBotaoProcessar() {
+      document.getElementById("btnProcessar").disabled = !(state.buf134 && state.buf068);
+    }
+
+    configurarDropzone("dz134", "file134", async (file) => {
+      state.buf134 = await file.arrayBuffer();
+      state.name134 = file.name;
+      const dtDetectada = extrairDataCabecalho134(state.buf134);
+      document.getElementById("dataRef").value = dtDetectada;
+      document.getElementById("dz134").classList.add("loaded");
+      document.getElementById("status134").textContent =
+        `✓ ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB) — Data detectada: ${isoParaBR(dtDetectada)}`;
+      atualizarBotaoProcessar();
+    });
+
+    configurarDropzone("dz068", "file068", async (file) => {
+      state.buf068 = await file.arrayBuffer();
+      state.name068 = file.name;
+      document.getElementById("dz068").classList.add("loaded");
+      document.getElementById("status068").textContent =
+        `✓ ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+      atualizarBotaoProcessar();
+    });
+
+    // =========================================================================
+    // BOTÃO PROCESSAR
+    // =========================================================================
+    document.getElementById("btnProcessar").addEventListener("click", () => {
+      const saidas = [];
+      if (document.getElementById("chkEditada").checked) saidas.push("editada");
+      if (document.getElementById("chkSemanal").checked) saidas.push("semanal");
+      if (document.getElementById("chkMensal").checked) saidas.push("mensal");
+
+      if (saidas.length === 0) {
+        showAlert("alertGerar", "danger", "Selecione pelo menos uma saída desejada (Editada, Semanal ou Mensal).");
+        return;
+      }
+
+      const btn = document.getElementById("btnProcessar");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> Processando registros brutos...`;
+      hideAlert("alertGerar");
+
+      setTimeout(() => {
+        try {
+          const t0 = performance.now();
+          const dataRefISO = document.getElementById("dataRef").value || hojeISO();
+          const qtdSemanasSoma = Math.max(1, Math.min(12, parseInt(document.getElementById("qtdSemanas").value, 10) || 3));
+          const excluirSobreLinha = document.getElementById("chkSemSobreLinha").checked;
+          const apenasPP = document.getElementById("chkApenasPP").checked;
+          const replicarBugAccess = document.getElementById("chkBugAccess").checked;
+
+          const res = processarFabbisogno(state.buf134, state.buf068, {
+            saidas,
+            dataRefISO,
+            qtdSemanasSoma,
+            excluirSobreLinha,
+            apenasPP,
+            replicarBugAccess
+          });
+
+          const seg = ((performance.now() - t0) / 1000).toFixed(2);
+          state.resultado = res;
+          state.excelCache = {};
+
+          // KPIs
+          document.getElementById("kpiDataRef").textContent = isoParaBR(res.dataRefISO);
+          document.getElementById("kpiLinhas").textContent = formatarInteiroBR(res.linhasValidas);
+          document.getElementById("kpiPns").textContent = formatarInteiroBR(res.pnsUnicos);
+          document.getElementById("kpiJanelaLabel").textContent =
+            qtdSemanasSoma > 1 ? `Janela S até S+${qtdSemanasSoma - 1}` : "Janela S";
+          document.getElementById("kpiJanela").textContent =
+            res.semanasSoma.length ? res.semanasSoma.join(" | ") : "N/A";
+
+          // Barra de downloads + botão direto para Upload Fabbisogno
+          const dlBar = document.getElementById("downloadsBar");
+          dlBar.innerHTML = "";
+          const chaves = Object.keys(res.tables);
+
+          chaves.forEach((chave) => {
+            const meta = getMetadadosSaida(chave, res);
+            const b = document.createElement("button");
+            b.className = "btn btn-secondary";
+            b.textContent = meta.label;
+            b.addEventListener("click", () => {
+              const origText = b.textContent;
+              b.disabled = true;
+              b.textContent = "⏳ Gerando .xlsx...";
+              setTimeout(() => {
+                try {
+                  const ab = obterBufferExcelSaida(chave);
+                  const blob = new Blob([ab], {
+                    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                  });
+                  dispararDownload(blob, meta.filename);
+                } finally {
+                  b.disabled = false;
+                  b.textContent = origText;
+                }
+              }, 20);
+            });
+            dlBar.appendChild(b);
+          });
+
+          if (chaves.length > 1) {
+            const bZip = document.createElement("button");
+            bZip.className = "btn btn-primary";
+            bZip.style.width = "auto";
+            bZip.style.padding = "11px 18px";
+            bZip.style.fontSize = "0.93rem";
+            bZip.textContent = "📦 Baixar Todas (.ZIP)";
+            bZip.addEventListener("click", () => {
+              const origText = bZip.textContent;
+              bZip.disabled = true;
+              bZip.textContent = "⏳ Compactando .ZIP...";
+              setTimeout(async () => {
+                try {
+                  const zip = new JSZip();
+                  for (const chave of chaves) {
+                    const meta = getMetadadosSaida(chave, res);
+                    zip.file(meta.filename, obterBufferExcelSaida(chave));
+                  }
+                  const blob = await zip.generateAsync({ type: "blob" });
+                  const dtStr = res.dataRefISO.replace(/-/g, "");
+                  dispararDownload(blob, `FIASA_Fabbisogno_Saidas_${dtStr}.zip`);
+                } finally {
+                  bZip.disabled = false;
+                  bZip.textContent = origText;
+                }
+              }, 20);
+            });
+            dlBar.appendChild(bZip);
+          }
+
+          // Botão direto para o Power Apps ao lado dos downloads
+          const linkUpload = document.createElement("a");
+          linkUpload.className = "btn btn-teal";
+          linkUpload.href = POWERAPPS_URL;
+          linkUpload.target = "_blank";
+          linkUpload.rel = "noopener noreferrer";
+          linkUpload.textContent = "📤 Upload Fabbisogno (Power Apps) ↗";
+          dlBar.appendChild(linkUpload);
+
+          // Sub-abas de prévia
+          const subTabs = document.getElementById("subTabsGerar");
+          subTabs.innerHTML = "";
+          chaves.forEach((chave, idx) => {
+            const meta = getMetadadosSaida(chave, res);
+            const sb = document.createElement("button");
+            sb.className = `sub-tab-btn ${idx === 0 ? "active" : ""}`;
+            sb.textContent = meta.tabTitle;
+            sb.addEventListener("click", () => {
+              subTabs.querySelectorAll(".sub-tab-btn").forEach((x) => x.classList.remove("active"));
+              sb.classList.add("active");
+              ativarSubAbaGerar(chave);
+            });
+            subTabs.appendChild(sb);
+          });
+
+          document.getElementById("secResultados").classList.remove("hidden");
+          ativarSubAbaGerar(chaves[0]);
+
+          showAlert(
+            "alertGerar",
+            "success",
+            `✓ Processamento concluído em <strong>${seg}s</strong> (${formatarInteiroBR(res.linhasValidas)} registros válidos). Baixe os arquivos abaixo e clique em <strong>Upload Fabbisogno</strong> para enviá-los ao Portal.`
+          );
+        } catch (err) {
+          console.error(err);
+          showAlert("alertGerar", "danger", `Erro ao processar os arquivos: ${escapeHtml(err.message)}`);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = "🚀 Processar Arquivos e Gerar Planilhas";
+        }
+      }, 40);
+    });
+
+    function ativarSubAbaGerar(chave) {
+      state.activeSubTab = chave;
+      const tableObj = state.resultado.tables[chave];
+      document.getElementById("fBuscaGerar").value = "";
+      popularFiltros(tableObj, "fModGerar", "fFlagGerar");
+      atualizarPreviewGerar();
+    }
+
+    function atualizarPreviewGerar() {
+      if (!state.resultado || !state.activeSubTab) return;
+      renderizarTabelaEGrafico({
+        tableObj: state.resultado.tables[state.activeSubTab],
+        busca: document.getElementById("fBuscaGerar").value,
+        mod: document.getElementById("fModGerar").value,
+        flag: document.getElementById("fFlagGerar").value,
+        tblId: "tblGerar",
+        metaId: "metaGerar",
+        chartCanvasId: "chartGerar",
+        chartBoxId: "chartBoxGerar",
+        chartStateKey: "chartGerar"
+      });
+    }
+
+    document.getElementById("fBuscaGerar").addEventListener("input", atualizarPreviewGerar);
+    document.getElementById("fModGerar").addEventListener("change", atualizarPreviewGerar);
+    document.getElementById("fFlagGerar").addEventListener("change", atualizarPreviewGerar);
+    document.getElementById("btnLimparGerar").addEventListener("click", () => {
+      document.getElementById("fBuscaGerar").value = "";
+      document.getElementById("fModGerar").value = "";
+      document.getElementById("fFlagGerar").value = "";
+      atualizarPreviewGerar();
+    });
+
+    // =========================================================================
+    // ABA 2: LEITOR DE .XLSX LOCAL
+    // =========================================================================
+    configurarDropzone("dzXlsx", "fileXlsx", async (file) => {
+      hideAlert("alertConsultar");
+      document.getElementById("statusXlsx").textContent = `⏳ Lendo ${file.name}...`;
+      try {
+        const ab = await file.arrayBuffer();
+        const wb = XLSX.read(ab, { type: "array" });
+        const firstSheet = wb.SheetNames[0];
+        const ws = wb.Sheets[firstSheet];
+        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
+
+        if (!aoa.length) {
+          showAlert("alertConsultar", "danger", "A planilha selecionada está vazia.");
+          return;
+        }
+
+        const headers = aoa[0].map((h) => String(h ?? "").trim());
+        const rows = aoa.slice(1).filter((r) => r.some((v) => v !== null && v !== ""));
+
+        state.consultaData = { headers, rows };
+
+        const idxDis = headers.indexOf("DISEGNO");
+        const pns = new Set();
+        if (idxDis >= 0) {
+          rows.forEach((r) => { if (r[idxDis]) pns.add(String(r[idxDis]).trim()); });
+        }
+
+        document.getElementById("dzXlsx").classList.add("loaded");
+        document.getElementById("statusXlsx").textContent =
+          `✓ ${file.name} carregado (${formatarInteiroBR(rows.length)} linhas)`;
+
+        document.getElementById("kpiConsNome").textContent = file.name;
+        document.getElementById("kpiConsAba").textContent = firstSheet;
+        document.getElementById("kpiConsLinhas").textContent = formatarInteiroBR(rows.length);
+        document.getElementById("kpiConsPns").textContent = formatarInteiroBR(pns.size);
+
+        document.getElementById("fBuscaCons").value = "";
+        popularFiltros(state.consultaData, "fModCons", "fFlagCons");
+        document.getElementById("secConsulta").classList.remove("hidden");
+        atualizarPreviewCons();
+      } catch (err) {
+        console.error(err);
+        showAlert("alertConsultar", "danger", `Não foi possível ler o arquivo .xlsx: ${escapeHtml(err.message)}`);
+      }
+    });
+
+    function atualizarPreviewCons() {
+      if (!state.consultaData) return;
+      renderizarTabelaEGrafico({
+        tableObj: state.consultaData,
+        busca: document.getElementById("fBuscaCons").value,
+        mod: document.getElementById("fModCons").value,
+        flag: document.getElementById("fFlagCons").value,
+        tblId: "tblCons",
+        metaId: "metaCons",
+        chartCanvasId: "chartCons",
+        chartBoxId: "chartBoxCons",
+        chartStateKey: "chartCons"
+      });
+    }
+
+    document.getElementById("fBuscaCons").addEventListener("input", atualizarPreviewCons);
+    document.getElementById("fModCons").addEventListener("change", atualizarPreviewCons);
+    document.getElementById("fFlagCons").addEventListener("change", atualizarPreviewCons);
+    document.getElementById("btnLimparCons").addEventListener("click", () => {
+      document.getElementById("fBuscaCons").value = "";
+      document.getElementById("fModCons").value = "";
+      document.getElementById("fFlagCons").value = "";
+      atualizarPreviewCons();
+    });
   </script>
 </body>
 </html>
